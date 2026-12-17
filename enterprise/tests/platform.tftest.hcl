@@ -103,7 +103,7 @@ run "inspection_without_moves" {
   override_resource {
     target          = azurerm_firewall.hub[0]
     override_during = plan
-    values          = { ip_configuration = { private_ip_address = "10.42.0.4" } }
+    values          = { id = "/subscriptions/22222222-2222-2222-2222-222222222222/resourceGroups/rg-care-dev-hub/providers/Microsoft.Network/azureFirewalls/fw-care-dev", ip_configuration = { private_ip_address = "10.42.0.4" } }
   }
   assert {
     condition     = module.claims.appliance == "10.42.0.4" && module.intake.appliance == "10.42.0.4" && module.claims.route == "VirtualAppliance" && module.intake.route == "VirtualAppliance" && length(azurerm_management_group_subscription_association.placement) == 0
