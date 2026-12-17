@@ -1,6 +1,48 @@
 ![conscendo](docs/conscendo.png)
 
-# Can the claims team inspect its sandbox without changing it?
+# Azure enterprise landing zone for healthcare teams
+
+A healthcare organization is bringing claims and patient intake onto Azure. Each team needs to inspect its own environment. Network engineers need one place to control egress, and operations needs to trace changes across subscriptions. The examples use synthetic identifiers and deploy no patient data or application code.
+
+| Start here | What you can review | Azure access |
+|---|---|---|
+| [Request tests](infra/request) | Check a network allocation and group identifiers | None |
+| [Single sandbox](infra) | Review one application resource group with a direct public IP restriction | Mock or one subscription |
+| [Enterprise platform](enterprise) | Compare two application spokes, three platform subscriptions and two egress profiles | Mock or five dedicated subscriptions |
+
+The sandbox and enterprise configurations are independent Terraform roots with separate state. Run the mock tests first. Both use Terraform 1.12.2 and the locked AzureRM provider.
+
+## How the platform fits together
+
+```mermaid
+flowchart TD
+  P[Approved parent] --> E[Environment]
+  E --> F[Platform management group]
+  E --> A[Applications management group]
+  F -.-> C[Connectivity]
+  F -.-> M[Management]
+  F -.-> I[Identity]
+  A -.-> X[Claims]
+  A -.-> Y[Intake]
+  X <-->|Peering| C
+  Y <-->|Peering| C
+  I -->|Monitoring Reader| M
+```
+
+Dotted links show proposed subscription placement. The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Each subscription separately exports activity logs to the management workspace.
+
+### Review both network profiles offline
+
+```sh
+terraform -chdir=enterprise fmt -check -recursive
+terraform -chdir=enterprise init -backend=false -lockfile=readonly
+terraform -chdir=enterprise validate
+terraform -chdir=enterprise test
+```
+
+Initialization downloads the provider. The tests use mocks and never contact Azure. Review the [platform design and rollout](docs/platform.md) for route behavior, privileged access, billing and removal. The [test fixtures](enterprise/tests/platform.tftest.hcl) show the input shape.
+
+## Can the claims team inspect its sandbox without changing it?
 
 A platform engineer receives an approved subscription, an Entra group and a network allocation. The claims team needs to inspect the environment before any application is deployed. This first slice of an Azure enterprise landing zone creates five resources in an existing sandbox subscription.
 
@@ -19,7 +61,7 @@ flowchart TD
 
 The platform team owns changes. The group receives Reader at resource group scope. Inherited permissions still apply. Disabling default outbound access on the subnet leaves explicit network paths possible. The public IP policy does not prevent public endpoints on managed services.
 
-## Try a request without Azure
+### Try a request without Azure
 
 Use Terraform 1.12.2. Run these commands from the repository root.
 
@@ -30,7 +72,7 @@ terraform -chdir=infra fmt -check -recursive
 
 The fixture requests 10.24.8.0/24. The application receives 10.24.8.0/26 and three /26 blocks remain available. Change the request to 10.24.8.3/24 to see validation reject a host address. The tests also cover a wrong prefix, an out-of-pool range, malformed input, naming and identity syntax.
 
-## Check the Azure plan with a mock provider
+### Check the Azure plan with a mock provider
 
 ```sh
 terraform -chdir=infra init -backend=false -lockfile=readonly
@@ -40,7 +82,7 @@ terraform -chdir=infra test
 
 These checks require the AzureRM plugin. The mock checks role scope, policy targeting and subnet settings. Only the [sandbox acceptance procedure](docs/operations.md) can establish effective permissions and denial in a tenant.
 
-## Design boundary
+### Sandbox design boundary
 
 The platform owner supplies the subscription, management group placement, IP allocation, identity lifecycle and monitoring. This example leaves those shared services unchanged. A resource group is a narrow delegation scope within that subscription. Separate subscriptions remain appropriate for independent policy, billing and lifecycle requirements.
 

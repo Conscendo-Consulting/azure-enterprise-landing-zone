@@ -10,3 +10,4 @@ resource "azurerm_monitor_diagnostic_setting" "activity" {
     content { category = enabled_log.value }
   }
 }
+output "target" { value = azurerm_monitor_diagnostic_setting.activity.target_resource_id }

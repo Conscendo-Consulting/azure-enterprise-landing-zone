@@ -80,3 +80,33 @@ run "reject_subscriptions" {
   variables { subscriptions = { for k in ["claims", "intake", "identity", "management", "connectivity"] : k => "11111111-1111-1111-1111-111111111111" } }
   expect_failures = [var.subscriptions]
 }
+run "subscription_telemetry" {
+  command = plan
+  assert {
+    condition = alltrue([for key, target in {
+      management   = module.logs_management.target
+      identity     = module.logs_identity.target
+      connectivity = module.logs_connectivity.target
+      claims       = module.logs_claims.target
+      intake       = module.logs_intake.target
+    } : target == "/subscriptions/${var.subscriptions[key]}"])
+    error_message = "Activity logs must cover every subscription exactly once."
+  }
+  assert {
+    condition     = azurerm_role_assignment.inventory.role_definition_name == "Monitoring Reader" && azurerm_role_assignment.inventory.principal_type == "ServicePrincipal"
+    error_message = "The monitoring identity must retain its read role."
+  }
+}
+run "inspection_without_moves" {
+  command = plan
+  variables { profile = "inspected" }
+  override_resource {
+    target          = azurerm_firewall.hub[0]
+    override_during = plan
+    values          = { ip_configuration = [{ private_ip_address = "10.42.0.4" }] }
+  }
+  assert {
+    condition     = module.claims.route == "VirtualAppliance" && module.intake.route == "VirtualAppliance" && length(azurerm_management_group_subscription_association.placement) == 0
+    error_message = "Firewall routing must be independent of subscription moves."
+  }
+}
