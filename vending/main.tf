@@ -26,7 +26,7 @@ variable "order" {
     condition = var.order == null ? true : try(
       can(regex("^[a-z][a-z0-9]{2,11}$", var.order.prefix)) &&
       contains(["dev", "test", "prod"], var.order.environment) &&
-      can(regex("^/providers/Microsoft.Billing/billingAccounts/[A-Za-z0-9:_-]+/billingProfiles/[A-Za-z0-9_-]+/invoiceSections/[A-Za-z0-9_-]+$", var.order.billing_scope)) &&
+      can(regex("^/providers/Microsoft[.]Billing/billingAccounts/[A-Za-z0-9:_-]+/billingProfiles/[A-Za-z0-9_-]+/invoiceSections/[A-Za-z0-9_-]+$", var.order.billing_scope)) &&
       can(regex("^CHG[0-9]{6,12}$", var.order.ticket)) &&
     var.order.confirmation == "create-five-${var.order.prefix}-${var.order.environment}", false)
     error_message = "Check prefix, environment, MCA invoice section, change ticket and explicit create-five-<prefix>-<environment> confirmation."

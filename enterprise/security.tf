@@ -127,3 +127,32 @@ resource "azurerm_management_group_policy_assignment" "health" {
   policy_definition_id = azurerm_management_group_policy_set_definition.health.id
   enforce              = true
 }
+
+variable "vaults" {
+  description = "Existing application vault IDs whose audit exports this state owns."
+  type        = object({ claims = set(string), intake = set(string) })
+  default     = { claims = [], intake = [] }
+  nullable    = false
+  validation {
+    condition = try(alltrue(flatten([for role, ids in var.vaults : [for id in ids :
+      can(regex("(?i)^/subscriptions/${var.subscriptions[role]}/resourceGroups/[^/]+/providers/Microsoft[.]KeyVault/vaults/[a-z][a-z0-9-]{1,22}[a-z0-9]$", id))
+    ]])) && alltrue([for ids in values(var.vaults) : length(distinct([for id in ids : lower(id)])) == length(ids)]), false)
+    error_message = "Enroll unique Key Vault IDs in the matching workload subscription."
+  }
+}
+resource "azurerm_monitor_diagnostic_setting" "claims_vault" {
+  provider                   = azurerm.claims
+  for_each                   = var.vaults.claims
+  name                       = "central-audit"
+  target_resource_id         = each.key
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.central.id
+  enabled_log { category = "AuditEvent" }
+}
+resource "azurerm_monitor_diagnostic_setting" "intake_vault" {
+  provider                   = azurerm.intake
+  for_each                   = var.vaults.intake
+  name                       = "central-audit"
+  target_resource_id         = each.key
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.central.id
+  enabled_log { category = "AuditEvent" }
+}

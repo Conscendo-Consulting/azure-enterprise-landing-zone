@@ -53,3 +53,8 @@ run "reject_bootstrap_subscription" {
   variables { bootstrap_subscription = "bad" }
   expect_failures = [var.bootstrap_subscription]
 }
+run "wrong_namespace" {
+  command = plan
+  variables { order = { prefix = "care", environment = "dev", ticket = "CHG123456", confirmation = "create-five-care-dev", billing_scope = "/providers/MicrosoftXBilling/billingAccounts/123456/billingProfiles/ABCD-EFGH-IJK/invoiceSections/MNOP-QRST-UVW" } }
+  expect_failures = [var.order]
+}

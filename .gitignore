@@ -18,3 +18,7 @@ crash.log
 
 *.tfstate.d/
 *.tfvars.json
+
+*.evidence.json
+*.inventory.json
+*.tfplan.json

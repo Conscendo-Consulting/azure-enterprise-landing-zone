@@ -142,3 +142,25 @@ run "reject_no_ticket" {
   variables { network_eligibility = { principal_id = "88888888-8888-8888-8888-888888888888", ticket = "", start = "2030-01-01T00:00:00Z" } }
   expect_failures = [var.network_eligibility]
 }
+run "vault_export" {
+  command = plan
+  variables {
+    vaults = { claims = ["/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-test/providers/Microsoft.KeyVault/vaults/kv-care-test"], intake = [] }
+  }
+  assert {
+    condition     = one(one(values(azurerm_monitor_diagnostic_setting.claims_vault)).enabled_log).category == "AuditEvent" && length(azurerm_monitor_diagnostic_setting.intake_vault) == 0
+    error_message = "Export the enrolled vault audit stream only."
+  }
+}
+run "reject_misplaced_vault" {
+  command = plan
+  variables {
+    vaults = { claims = [], intake = ["/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-test/providers/Microsoft.KeyVault/vaults/kv-care-test"] }
+  }
+  expect_failures = [var.vaults]
+}
+run "reject_invalid_schedule" {
+  command = plan
+  variables { network_eligibility = { principal_id = "88888888-8888-8888-8888-888888888888", ticket = "CHG123456", start = "yesterday" } }
+  expect_failures = [var.network_eligibility]
+}
