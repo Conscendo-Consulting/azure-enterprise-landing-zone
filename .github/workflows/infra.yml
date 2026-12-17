@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        root: [infra, enterprise]
+        root: [infra, enterprise, vending]
     defaults:
       run:
         working-directory: ${{ matrix.root }}

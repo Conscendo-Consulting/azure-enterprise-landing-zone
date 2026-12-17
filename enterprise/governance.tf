@@ -22,7 +22,7 @@ resource "azurerm_management_group_subscription_association" "placement" {
   for_each            = var.move_subscriptions ? tomap(var.subscriptions) : tomap({})
   management_group_id = azurerm_management_group.branch[contains(["claims", "intake"], each.key) ? "applications" : "platform"].id
   subscription_id     = "/subscriptions/${each.value}"
-  depends_on          = [azurerm_management_group_policy_assignment.deny_ip]
+  depends_on          = [azurerm_management_group_policy_assignment.deny_ip, azurerm_management_group_policy_assignment.health]
 }
 output "placement" {
   value = { for k, id in var.subscriptions : k => { target = azurerm_management_group.branch[contains(["claims", "intake"], k) ? "applications" : "platform"].name, managed = var.move_subscriptions } }

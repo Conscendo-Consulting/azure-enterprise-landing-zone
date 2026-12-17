@@ -110,3 +110,35 @@ run "inspection_without_moves" {
     error_message = "Firewall routing must be independent of subscription moves."
   }
 }
+run "baseline_controls" {
+  command = plan
+  assert {
+    condition     = length(azurerm_pim_eligible_role_assignment.network) == 0 && length(azurerm_security_center_subscription_pricing.intake) == 0 && length(azurerm_security_center_subscription_pricing.claims) == 0
+    error_message = "No paid plan or privileged eligibility by default."
+  }
+  assert {
+    condition     = azurerm_management_group_policy_assignment.health.enforce && length(azurerm_policy_definition.control) == 3 && alltrue([for key in ["vault", "storage"] : jsondecode(azurerm_policy_definition.control[key].policy_rule).then.effect == "deny"])
+    error_message = "Keep storage, vault and diagnostic coverage."
+  }
+}
+run "approved_controls" {
+  command = plan
+  variables {
+    enable_defender_cspm = true
+    network_eligibility  = { principal_id = "88888888-8888-8888-8888-888888888888", ticket = "CHG123456", start = "2030-01-01T00:00:00Z" }
+  }
+  assert {
+    condition     = azurerm_security_center_subscription_pricing.claims[0].tier == "Standard" && azurerm_security_center_subscription_pricing.intake[0].resource_type == "CloudPosture" && one(one(azurerm_pim_eligible_role_assignment.network[0].schedule).expiration).duration_hours == 8
+    error_message = "Check CSPM and eligibility expiry."
+  }
+}
+run "reject_reader_elevation" {
+  command = plan
+  variables { network_eligibility = { principal_id = "66666666-6666-6666-6666-666666666666", ticket = "CHG123456", start = "2030-01-01T00:00:00Z" } }
+  expect_failures = [var.network_eligibility]
+}
+run "reject_no_ticket" {
+  command = plan
+  variables { network_eligibility = { principal_id = "88888888-8888-8888-8888-888888888888", ticket = "", start = "2030-01-01T00:00:00Z" } }
+  expect_failures = [var.network_eligibility]
+}
