@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="652" viewBox="0 0 1120 652" role="img" aria-labelledby="title desc">
+<title id="title">Azure healthcare platform</title>
+<desc id="desc">Two independent spokes peer with one connectivity hub. Three platform subscriptions support both applications. Activity logs from all five subscriptions converge in one workspace.</desc>
+<rect width="1120" height="652" rx="20" fill="#0b2037"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="36" y="44" font-size="22" font-weight="700" fill="#f9b77a">conscendo</text>
+<text x="850" y="42" font-size="16" font-weight="700" fill="#b2cbdf">AZURE   /   EAST US 2</text>
+<text x="36" y="89" font-size="32" font-weight="700" fill="#ffffff">One platform, two application teams</text>
+<text x="36" y="124" font-size="15" font-weight="700" fill="#85e2d6">PLATFORM SUBSCRIPTIONS</text>
+<text x="724" y="124" font-size="15" font-weight="700" fill="#f9b77a">APPLICATION SUBSCRIPTIONS</text>
+<rect x="36" y="144" width="286" height="156" rx="12" fill="#153952"/>
+<text x="58" y="182" font-size="22" font-weight="700" fill="#fff">Identity</text>
+<text x="58" y="217" font-size="16" font-weight="400" fill="#d3e5f0">Inventory identity</text>
+<text x="58" y="243" font-size="16" font-weight="400" fill="#d3e5f0">Monitoring Reader</text>
+<text x="58" y="269" font-size="16" font-weight="400" fill="#d3e5f0">Workspace scope only</text>
+<path d="M179 300 V352 m-7 -8 l7 8 7 -8" fill="none" stroke="#66d4c6" stroke-width="2.5"/>
+<text x="192" y="332" font-size="14" font-weight="400" fill="#85e2d6">Read</text>
+<rect x="36" y="352" width="286" height="154" rx="12" fill="#153952"/>
+<text x="58" y="390" font-size="22" font-weight="700" fill="#fff">Management</text>
+<text x="58" y="425" font-size="16" font-weight="400" fill="#d3e5f0">Log Analytics</text>
+<text x="58" y="451" font-size="16" font-weight="400" fill="#d3e5f0">Five activity log exports</text>
+<text x="58" y="477" font-size="16" font-weight="400" fill="#d3e5f0">30-day retention</text>
+<rect x="352" y="144" width="280" height="362" rx="12" fill="#153952"/>
+<text x="374" y="182" font-size="22" font-weight="700" fill="#fff">Connectivity</text>
+<text x="374" y="217" font-size="16" font-weight="400" fill="#d3e5f0">Hub  ·  10.42.0.0/24</text>
+<text x="374" y="243" font-size="16" font-weight="400" fill="#d3e5f0">Key Vault private DNS</text>
+<rect x="370" y="277" width="244" height="92" rx="12" fill="#0c2b43"/>
+<text x="385" y="305" font-size="14" font-weight="700" fill="#85e2d6">ISOLATED</text>
+<text x="385" y="333" font-size="16" font-weight="400" fill="#eff7ff">Spokes drop default</text>
+<text x="385" y="355" font-size="16" font-weight="400" fill="#eff7ff">traffic locally.</text>
+<rect x="370" y="388" width="244" height="96" rx="12" fill="#0c2b43"/>
+<text x="385" y="416" font-size="14" font-weight="700" fill="#85e2d6">INSPECTED</text>
+<text x="385" y="444" font-size="16" font-weight="400" fill="#eff7ff">Default route to firewall</text>
+<text x="385" y="467" font-size="16" font-weight="400" fill="#eff7ff">No allow rules supplied</text>
+<rect x="724" y="144" width="360" height="168" rx="12" fill="#26394f"/>
+<text x="746" y="182" font-size="22" font-weight="700" fill="#fff">Claims</text>
+<text x="746" y="217" font-size="16" font-weight="400" fill="#d3e5f0">Spoke  ·  10.42.1.0/24</text>
+<text x="746" y="243" font-size="16" font-weight="400" fill="#d3e5f0">Team Reader at group scope</text>
+<text x="746" y="269" font-size="16" font-weight="400" fill="#d3e5f0">First /26 for application workloads</text>
+<path d="M632 229 h92 m-8 -7 l8 7 -8 7 M640 222 l-8 7 8 7" fill="none" stroke="#66d4c6" stroke-width="2.5"/>
+<text x="652" y="216" font-size="14" font-weight="700" fill="#85e2d6">Peer</text>
+<rect x="724" y="338" width="360" height="168" rx="12" fill="#26394f"/>
+<text x="746" y="376" font-size="22" font-weight="700" fill="#fff">Patient intake</text>
+<text x="746" y="411" font-size="16" font-weight="400" fill="#d3e5f0">Spoke  ·  10.42.2.0/24</text>
+<text x="746" y="437" font-size="16" font-weight="400" fill="#d3e5f0">Team Reader at group scope</text>
+<text x="746" y="463" font-size="16" font-weight="400" fill="#d3e5f0">First /26 for application workloads</text>
+<path d="M632 423 h92 m-8 -7 l8 7 -8 7 M640 416 l-8 7 8 7" fill="none" stroke="#66d4c6" stroke-width="2.5"/>
+<text x="652" y="410" font-size="14" font-weight="700" fill="#85e2d6">Peer</text>
+<rect x="36" y="534" width="1048" height="86" rx="12" fill="#163149"/>
+<text x="56" y="567" font-size="19" font-weight="700" fill="#f9b77a">Policy inheritance</text>
+<text x="56" y="596" font-size="17" font-weight="400" fill="#eff7ff">After placement, the applications group governs public IPs, storage, Key Vault and audit coverage.</text>
+</g></svg>

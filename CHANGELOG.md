@@ -1,0 +1,18 @@
+# Release notes
+
+## 0.1.0-rc.1
+
+Private review candidate for the initial Azure healthcare landing zone.
+
+- Added the isolated claims sandbox and the separate five-subscription platform.
+- Added optional firewall routing, activity logging, managed identity, healthcare policy controls, vault audit exports, Defender CSPM and time-limited network eligibility.
+- Added an optional MCA subscription order with separate billing state and cancellation safeguards.
+- Added a Python handoff check and negative tests for missing or inconsistent evidence.
+
+### Upgrade from the original sandbox
+
+Keep existing sandbox state at infra. Enterprise and vending require new, separate backends. Never point a new root at existing sandbox state. No live subscription, placement, policy or pricing change is part of the source release.
+
+### Verification boundary
+
+CI checks formatting, locked provider initialization, schema validation, mock plans and synthetic acceptance records. The archive contains source and documentation only. Compare SHA256SUMS and REVISION with the approved pull request head. Live tenant tests, billing approval, operational sign-off and public distribution remain separate decisions.

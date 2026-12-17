@@ -9,35 +9,30 @@ A healthcare organization is bringing claims and patient intake onto Azure. Each
 | [Request tests](infra/request) | Check a network allocation and group identifiers | None |
 | [Single sandbox](infra) | Review one application resource group with a direct public IP restriction | Mock or one subscription |
 | [Enterprise platform](enterprise) | Compare two application spokes, three platform subscriptions and two egress profiles | Mock or five dedicated subscriptions |
+| [Subscription vending](vending) | Review an optional five-subscription MCA order | Mock or an authorized billing scope |
+| [Handoff checks](acceptance) | Compare operational observations with an approved inventory | None for fixtures |
 
-The sandbox and enterprise configurations are independent Terraform roots with separate state. Run the mock tests first. Both use Terraform 1.12.2 and the locked AzureRM provider.
+Use separate state for each Terraform root. Run the mock tests first with Terraform 1.12.2 and the locked AzureRM provider.
+
+[Security controls](docs/security.md) · [Subscription workflow](docs/vending.md) · [Acceptance guide](docs/acceptance.md) · [Release notes](CHANGELOG.md)
 
 ## How the platform fits together
 
-```mermaid
-flowchart TD
-  P[Approved parent] --> E[Environment]
-  E --> F[Platform management group]
-  E --> A[Applications management group]
-  F -.-> C[Connectivity]
-  F -.-> M[Management]
-  F -.-> I[Identity]
-  A -.-> X[Claims]
-  A -.-> Y[Intake]
-  X <-->|Peering| C
-  Y <-->|Peering| C
-  I -->|Monitoring Reader| M
-```
+![Five subscriptions with two application networks peered to a central Azure hub](docs/architecture.svg)
 
-Dotted links show proposed subscription placement. The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Each subscription separately exports activity logs to the management workspace.
+The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Each subscription separately exports activity logs to the management workspace.
 
-### Review both network profiles offline
+### Check the platform and subscription order
 
 ```sh
 terraform -chdir=enterprise fmt -check -recursive
 terraform -chdir=enterprise init -backend=false -lockfile=readonly
 terraform -chdir=enterprise validate
 terraform -chdir=enterprise test
+terraform -chdir=vending init -backend=false -lockfile=readonly
+terraform -chdir=vending validate
+terraform -chdir=vending test
+python3 -m unittest discover -s acceptance -v
 ```
 
 Initialization downloads the provider. The tests use mocks and never contact Azure. Review the [platform design and rollout](docs/platform.md) for route behavior, privileged access, billing and removal. The [test fixtures](enterprise/tests/platform.tftest.hcl) show the input shape.

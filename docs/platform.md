@@ -2,6 +2,25 @@
 
 The platform team owns one East US 2 environment per state. Start with five empty subscriptions in one tenant. Claims and intake have different operators and address allocations. Neither team needs permission to deploy infrastructure to inspect it.
 
+## Hierarchy and network relationships
+
+```mermaid
+flowchart TD
+  P[Approved parent] --> E[Environment]
+  E --> F[Platform management group]
+  E --> A[Applications management group]
+  F -.-> C[Connectivity]
+  F -.-> M[Management]
+  F -.-> I[Identity]
+  A -.-> X[Claims]
+  A -.-> Y[Intake]
+  X <-->|Peering| C
+  Y <-->|Peering| C
+  I -->|Monitoring Reader| M
+```
+
+Dotted links show proposed subscription placement.
+
 ## Ownership and blast radius
 
 | Subscription | Platform resources | Access and evidence |
@@ -14,7 +33,7 @@ The platform team owns one East US 2 environment per state. Start with five empt
 
 The inventory identity is reserved for a future monitoring job. No compute is attached. Treat its workspace log access as sensitive. Keep patient identifiers out of resource names, tags, logs and test inputs. The two Reader grants are additive. Audit existing access through parent scopes and nested groups.
 
-Use Entra Privileged Identity Management for human operators outside this root. Separate network changes from access administration. Require approval, MFA, an expiry and a change reference for elevation. Verify that assignments expire and record the activation in the change log. Terraform creates no permanent human administrator roles or PIM configuration.
+Use Entra Privileged Identity Management for human operators outside this root. Separate network changes from access administration. Require approval, MFA, an expiry and a change reference for elevation. Verify that assignments expire and record the activation in the change log. The [security configuration](security.md) optionally schedules eight hours of eligibility. Configure activation rules separately.
 
 ## Choosing a profile
 

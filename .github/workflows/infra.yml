@@ -38,3 +38,29 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s acceptance -v
+  candidate:
+    needs: [validate, evidence]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify and package tracked source
+        run: |
+          git rev-parse HEAD > REVISION
+          git archive --format=zip --prefix=azure-enterprise-landing-zone/ -o landing-zone.zip HEAD
+          python3 acceptance/archive.py landing-zone.zip
+          sha256sum landing-zone.zip REVISION > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: azure-enterprise-landing-zone-0.1.0-rc.1
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            landing-zone.zip
+            REVISION
+            SHA256SUMS
