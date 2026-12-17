@@ -59,3 +59,4 @@ resource "azurerm_role_assignment" "reader" {
 output "id" { value = azurerm_virtual_network.app.id }
 output "route" { value = one(azurerm_route_table.egress.route).next_hop_type }
 output "reader" { value = azurerm_role_assignment.reader.principal_id }
+output "appliance" { value = one(azurerm_route_table.egress.route).next_hop_in_ip_address }

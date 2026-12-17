@@ -103,10 +103,10 @@ run "inspection_without_moves" {
   override_resource {
     target          = azurerm_firewall.hub[0]
     override_during = plan
-    values          = { ip_configuration = [{ private_ip_address = "10.42.0.4" }] }
+    values          = { ip_configuration = { private_ip_address = "10.42.0.4" } }
   }
   assert {
-    condition     = module.claims.route == "VirtualAppliance" && module.intake.route == "VirtualAppliance" && length(azurerm_management_group_subscription_association.placement) == 0
+    condition     = module.claims.appliance == "10.42.0.4" && module.intake.appliance == "10.42.0.4" && module.claims.route == "VirtualAppliance" && module.intake.route == "VirtualAppliance" && length(azurerm_management_group_subscription_association.placement) == 0
     error_message = "Firewall routing must be independent of subscription moves."
   }
 }
