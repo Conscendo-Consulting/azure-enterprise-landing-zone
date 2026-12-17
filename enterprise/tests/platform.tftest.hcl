@@ -1,0 +1,82 @@
+mock_provider "azurerm" { alias = "management" }
+mock_provider "azurerm" { alias = "identity" }
+mock_provider "azurerm" { alias = "connectivity" }
+mock_provider "azurerm" { alias = "claims" }
+mock_provider "azurerm" { alias = "intake" }
+variables {
+  prefix       = "care"
+  tenant_id    = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+  parent_group = "approved-lab"
+  pool         = "10.42.0.0/16"
+  subscriptions = {
+    management   = "11111111-1111-1111-1111-111111111111"
+    connectivity = "22222222-2222-2222-2222-222222222222"
+    identity     = "33333333-3333-3333-3333-333333333333"
+    claims       = "44444444-4444-4444-4444-444444444444"
+    intake       = "55555555-5555-5555-5555-555555555555"
+  }
+  groups = { claims = "66666666-6666-6666-6666-666666666666", intake = "77777777-7777-7777-7777-777777777777" }
+}
+run "isolated" {
+  command = plan
+  assert {
+    condition     = length(azurerm_management_group_subscription_association.placement) == 0 && length(azurerm_firewall.hub) == 0 && length(azurerm_public_ip.egress) == 0 && module.claims.route == "None" && module.intake.route == "None"
+    error_message = "Default must leave subscriptions in place and discard default egress."
+  }
+  assert {
+    condition     = length(azurerm_private_dns_zone_virtual_network_link.links) == 3 && length(azurerm_virtual_network_peering.outbound) == 2 && local.ranges.claims == "10.42.1.0/24" && local.ranges.intake == "10.42.2.0/24" && module.claims.reader == var.groups.claims && module.intake.reader == var.groups.intake
+    error_message = "Check DNS, peerings, allocation and team isolation."
+  }
+}
+run "inspected" {
+  command = plan
+  variables {
+    profile            = "inspected"
+    move_subscriptions = true
+    environment        = "test"
+  }
+  assert {
+    condition     = length(azurerm_firewall.hub) == 1 && length(azurerm_monitor_diagnostic_setting.firewall) == 1 && length(azurerm_management_group_subscription_association.placement) == 5 && output.placement.claims.target == "care-test-applications" && output.placement.identity.target == "care-test-platform" && azurerm_management_group_policy_assignment.deny_ip.enforce
+    error_message = "Check firewall, telemetry and inheritance."
+  }
+}
+run "reject_pool" {
+  command = plan
+  variables { pool = "10.1.1.0/16" }
+  expect_failures = [var.pool]
+}
+run "reject_environment" {
+  command = plan
+  variables { environment = "stage" }
+  expect_failures = [var.environment]
+}
+run "reject_profile" {
+  command = plan
+  variables { profile = "open" }
+  expect_failures = [var.profile]
+}
+run "reject_prefix" {
+  command = plan
+  variables { prefix = "Ab" }
+  expect_failures = [var.prefix]
+}
+run "reject_tenant_id" {
+  command = plan
+  variables { tenant_id = "invalid" }
+  expect_failures = [var.tenant_id]
+}
+run "reject_parent_group" {
+  command = plan
+  variables { parent_group = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" }
+  expect_failures = [var.parent_group]
+}
+run "reject_groups" {
+  command = plan
+  variables { groups = { claims = "66666666-6666-6666-6666-666666666666", intake = "66666666-6666-6666-6666-666666666666" } }
+  expect_failures = [var.groups]
+}
+run "reject_subscriptions" {
+  command = plan
+  variables { subscriptions = { for k in ["claims", "intake", "identity", "management", "connectivity"] : k => "11111111-1111-1111-1111-111111111111" } }
+  expect_failures = [var.subscriptions]
+}

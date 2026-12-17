@@ -10,9 +10,13 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        root: [infra, enterprise]
     defaults:
       run:
-        working-directory: infra
+        working-directory: ${{ matrix.root }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -21,7 +25,8 @@ jobs:
         with:
           terraform_version: 1.12.2
       - run: terraform fmt -check -recursive
-      - run: terraform -chdir=request test
+      - if: matrix.root == 'infra'
+        run: terraform -chdir=request test
       - run: terraform init -backend=false -lockfile=readonly
       - run: terraform validate
       - run: terraform test
