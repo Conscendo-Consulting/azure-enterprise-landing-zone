@@ -2,6 +2,8 @@
 
 # Azure enterprise landing zone for healthcare teams
 
+[![Terraform](https://github.com/Conscendo-Consulting/azure-enterprise-landing-zone/actions/workflows/infra.yml/badge.svg)](https://github.com/Conscendo-Consulting/azure-enterprise-landing-zone/actions/workflows/infra.yml)
+
 A healthcare organization is bringing claims and patient intake onto Azure. Each team needs to inspect its own environment. Network engineers need one place to control egress, and operations needs to trace changes across subscriptions. The examples use synthetic identifiers and deploy no patient data or application code.
 
 | Start here | What you can review | Azure access |
@@ -10,11 +12,36 @@ A healthcare organization is bringing claims and patient intake onto Azure. Each
 | [Single sandbox](infra) | Review one application resource group with a direct public IP restriction | Mock or one subscription |
 | [Enterprise platform](enterprise) | Compare two application spokes, three platform subscriptions and two egress profiles | Mock or five dedicated subscriptions |
 | [Subscription vending](vending) | Review an optional five-subscription MCA order | Mock or an authorized billing scope |
+| [Migration checks](docs/migration.md) | Score migration candidates and hold a Terraform plan that replaces a resource | None |
 | [Handoff checks](acceptance) | Compare operational observations with an approved inventory | None for fixtures |
 
 Use separate state for each Terraform root. Run the mock tests first with Terraform 1.12.2 and the locked AzureRM provider.
 
 [Security controls](docs/security.md) · [Subscription workflow](docs/vending.md) · [Acceptance guide](docs/acceptance.md) · [Release notes](CHANGELOG.md)
+
+## Migrating onto the landing zone
+
+A landing zone is where a migration arrives. Two questions come up on the way, and each has a small offline check here.
+
+**Which workload moves first?** Six evidence questions give a score. Unverified controls or an unrehearsed recovery hold the move whatever the total.
+
+```sh
+python3 migration/readiness.py migration/candidates.example.json
+```
+
+```text
+ 90  reporting-portal  Consider a first-wave rehearsal
+ 95  customer-portal  HOLD: recovery has not been demonstrated
+```
+
+**Would you approve this Terraform plan?** A tag change should not replace a storage account. The plan gate reads the saved plan and holds any destroy, replacement or forget that a reviewer has not approved by address.
+
+```sh
+terraform -chdir=enterprise show -json review.tfplan > review.tfplan.json
+python3 migration/plan_gate.py review.tfplan.json --tags-only
+```
+
+The [migration guide](docs/migration.md) walks from the first score to retiring the old environment.
 
 ## How the platform fits together
 
@@ -33,6 +60,7 @@ terraform -chdir=vending init -backend=false -lockfile=readonly
 terraform -chdir=vending validate
 terraform -chdir=vending test
 python3 -m unittest discover -s acceptance -v
+python3 -m unittest discover -s migration -v
 ```
 
 Initialization downloads the provider. The tests use mocks and never contact Azure. Review the [platform design and rollout](docs/platform.md) for route behavior, privileged access, billing and removal. The [test fixtures](enterprise/tests/platform.tftest.hcl) show the input shape.

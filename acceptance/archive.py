@@ -21,14 +21,17 @@ def inspect(archive):
             continue
         path = name[len(PREFIX):]
         if not (path in {"LICENSE", ".gitignore", "docs/conscendo.png", "docs/architecture.svg",
-                         ".github/workflows/infra.yml"} or
+                         ".github/workflows/infra.yml",
+                         ".github/dependabot.yml", ".editorconfig",
+                         "migration/candidates.example.json"} or
                 path.endswith((".md", ".tf", ".tftest.hcl", "/.terraform.lock.hcl")) or
-                (path.startswith("acceptance/") and path.endswith(".py"))):
+                (path.startswith(("acceptance/", "migration/")) and path.endswith(".py"))):
             raise ValueError(f"Unexpected file {path}")
         if ".terraform/" in path or item.external_attr >> 28 == 10:
             raise ValueError("Provider cache or symbolic link")
         paths.add(path)
-    required = {"README.md", "LICENSE", "NOTICE.md", "CHANGELOG.md", "acceptance/check.py"}
+    required = {"README.md", "LICENSE", "NOTICE.md", "CHANGELOG.md", "acceptance/check.py",
+                "migration/plan_gate.py", "migration/readiness.py"}
     for root in ROOTS:
         required.add(root + "/.terraform.lock.hcl")
         required.add(root + "/versions.tf")

@@ -28,12 +28,14 @@ Dotted links show proposed subscription placement.
 | Management | Log Analytics workspace with 30-day retention | Receives activity logs from all five subscriptions |
 | Identity | User-assigned inventory identity | Monitoring Reader on the workspace only |
 | Connectivity | Hub, peerings, Key Vault private DNS zone and optional firewall | Platform operators control routes and DNS |
-| Claims | First application spoke | Claims group receives Reader on its resource group |
+| Claims | First application spoke with an inbound deny rule | Claims group receives Reader on its resource group |
 | Intake | Second application spoke | Intake group receives Reader on its resource group |
 
 The inventory identity is reserved for a future monitoring job. No compute is attached. Treat its workspace log access as sensitive. Keep patient identifiers out of resource names, tags, logs and test inputs. The two Reader grants are additive. Audit existing access through parent scopes and nested groups.
 
 Use Entra Privileged Identity Management for human operators outside this root. Separate network changes from access administration. Require approval, MFA, an expiry and a change reference for elevation. Verify that assignments expire and record the activation in the change log. The [security configuration](security.md) optionally schedules eight hours of eligibility. Configure activation rules separately.
+
+Each spoke subnet has a network security group that denies inbound traffic from the virtual network, including peered networks. The platform team adds reviewed allow rules at a lower priority number before a workload accepts connections. Azure does not apply these rules to private endpoints unless the subnet's private endpoint network policies are enabled.
 
 ## Choosing a profile
 

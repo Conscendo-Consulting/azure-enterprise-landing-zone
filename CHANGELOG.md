@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.0-rc.2
+
+- Added migration checks: a six-question readiness score with security and recovery holds, and a Terraform plan gate for destructive changes.
+- Added a network security group to each enterprise spoke that denies inbound traffic from the virtual network.
+- Documented the spoke module contract and how to upgrade it.
+
+Existing enterprise states gain two resources per spoke on the next plan. The single sandbox in infra is unchanged.
+
 ## 0.1.0-rc.1
 
 Private review candidate for the initial Azure healthcare landing zone.
