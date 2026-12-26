@@ -42,9 +42,9 @@ def inspect(archive):
         if path.endswith(".md"):
             body = archive.read(PREFIX + path).decode()
             for link in re.findall(r"\]\(([^)]+)\)", body):
-                if link.startswith("https://"):
+                if link.startswith(("https://", "#")):
                     continue
-                target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link))
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link.split("#")[0]))
                 if target not in paths and not any(p.startswith(target + "/") for p in paths):
                     raise ValueError(f"Broken link {link} in {path}")
     print(f"Verified {len(paths)} files and local Markdown targets")
