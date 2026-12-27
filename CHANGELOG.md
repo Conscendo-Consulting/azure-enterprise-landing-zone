@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.1.0-rc.4
 
 - Policy assignments now return a message that names the rule and the accepted values.
 - Added a decision record and moved the single sandbox walkthrough to `docs/sandbox.md`.
