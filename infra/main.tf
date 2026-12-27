@@ -13,13 +13,21 @@ module "request" {
   network         = var.network
   workload        = var.workload
 }
+variable "location" {
+  type    = string
+  default = "eastus2"
+  validation {
+    condition     = can(regex("^[a-z]+[a-z0-9]*$", var.location))
+    error_message = "Use the short region name, such as eastus2 or centralus."
+  }
+}
 locals {
   zone = module.request.baseline
 }
 
 resource "azurerm_resource_group" "app" {
   name     = "rg-${local.zone.name}"
-  location = "eastus2"
+  location = var.location
   tags     = local.zone.tags
 }
 

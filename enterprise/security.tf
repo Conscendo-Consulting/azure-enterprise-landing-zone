@@ -49,14 +49,15 @@ resource "azurerm_security_center_subscription_pricing" "intake" {
 locals {
   controls = {
     storage = {
-      title = "Require HTTPS, TLS 1.2 and disabled anonymous blob access"
+      title = "Require HTTPS, TLS 1.2 and disabled public and anonymous storage access"
       rule = jsonencode({
         if = { allOf = [
           { field = "type", equals = "Microsoft.Storage/storageAccounts" },
           { anyOf = [
             { field = "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly", notEquals = true },
             { field = "Microsoft.Storage/storageAccounts/minimumTlsVersion", notEquals = "TLS1_2" },
-            { field = "Microsoft.Storage/storageAccounts/allowBlobPublicAccess", notEquals = false }
+            { field = "Microsoft.Storage/storageAccounts/allowBlobPublicAccess", notEquals = false },
+            { field = "Microsoft.Storage/storageAccounts/publicNetworkAccess", notEquals = "Disabled" }
           ] }
         ] }
         then = { effect = "deny" }
@@ -125,7 +126,7 @@ resource "azurerm_management_group_policy_assignment" "health" {
   name                 = "health-baseline"
   management_group_id  = azurerm_management_group.branch["applications"].id
   policy_definition_id = azurerm_management_group_policy_set_definition.health.id
-  enforce              = true
+  enforce              = var.enforce_policies
 }
 
 variable "vaults" {

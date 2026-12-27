@@ -61,9 +61,24 @@ variable "profile" {
     error_message = "Choose isolated or inspected."
   }
 }
+variable "location" {
+  description = "Azure region for one state. Rehearse recovery in another region with a separate state and prefix."
+  type        = string
+  default     = "eastus2"
+  validation {
+    condition     = can(regex("^[a-z]+[a-z0-9]*$", var.location))
+    error_message = "Use the short region name, such as eastus2 or centralus."
+  }
+}
+variable "enforce_policies" {
+  description = "False reports noncompliance without blocking. Set true after the findings are reviewed."
+  type        = bool
+  default     = false
+  nullable    = false
+}
 locals {
   name      = "${var.prefix}-${var.environment}"
-  location  = "eastus2"
+  location  = var.location
   tags      = { environment = var.environment, managed_by = "terraform", platform = var.prefix }
   inspected = var.profile == "inspected"
   ranges    = { for i, k in ["hub", "claims", "intake"] : k => try(cidrsubnet(var.pool, 8, i), null) }

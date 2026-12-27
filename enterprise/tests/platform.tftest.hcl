@@ -1,4 +1,10 @@
-mock_provider "azurerm" { alias = "management" }
+mock_provider "azurerm" {
+  alias = "management"
+  mock_resource "azurerm_management_group_policy_assignment" {
+    override_during = plan
+    defaults        = { id = "/providers/Microsoft.Management/managementGroups/care-dev-applications/providers/Microsoft.Authorization/policyAssignments/mock" }
+  }
+}
 mock_provider "azurerm" { alias = "identity" }
 mock_provider "azurerm" { alias = "connectivity" }
 mock_provider "azurerm" { alias = "claims" }
@@ -36,7 +42,7 @@ run "inspected" {
     environment        = "test"
   }
   assert {
-    condition     = length(azurerm_firewall.hub) == 1 && length(azurerm_monitor_diagnostic_setting.firewall) == 1 && length(azurerm_management_group_subscription_association.placement) == 5 && output.placement.claims.target == "care-test-applications" && output.placement.identity.target == "care-test-platform" && azurerm_management_group_policy_assignment.deny_ip.enforce
+    condition     = length(azurerm_firewall.hub) == 1 && length(azurerm_monitor_diagnostic_setting.firewall) == 1 && length(azurerm_management_group_subscription_association.placement) == 5 && output.placement.claims.target == "care-test-applications" && output.placement.identity.target == "care-test-platform"
     error_message = "Check firewall, telemetry and inheritance."
   }
 }
@@ -124,7 +130,7 @@ run "baseline_controls" {
     error_message = "No paid plan or privileged eligibility by default."
   }
   assert {
-    condition     = azurerm_management_group_policy_assignment.health.enforce && length(azurerm_policy_definition.control) == 3 && alltrue([for key in ["vault", "storage"] : jsondecode(azurerm_policy_definition.control[key].policy_rule).then.effect == "deny"])
+    condition     = length(azurerm_policy_definition.control) == 3 && alltrue([for key in ["vault", "storage"] : jsondecode(azurerm_policy_definition.control[key].policy_rule).then.effect == "deny"])
     error_message = "Keep storage, vault and diagnostic coverage."
   }
 }
@@ -170,4 +176,91 @@ run "reject_invalid_schedule" {
   command = plan
   variables { network_eligibility = { principal_id = "88888888-8888-8888-8888-888888888888", ticket = "CHG123456", start = "yesterday" } }
   expect_failures = [var.network_eligibility]
+}
+run "report_only_by_default" {
+  command = plan
+  assert {
+    condition     = !azurerm_management_group_policy_assignment.deny_ip.enforce && !azurerm_management_group_policy_assignment.health.enforce
+    error_message = "New policy must report findings before it blocks anything."
+  }
+}
+run "enforcement_opt_in" {
+  command = plan
+  variables { enforce_policies = true }
+  assert {
+    condition     = azurerm_management_group_policy_assignment.deny_ip.enforce && azurerm_management_group_policy_assignment.health.enforce
+    error_message = "Enforcement must cover both assignments."
+  }
+}
+run "storage_network_access" {
+  command = plan
+  assert {
+    condition     = strcontains(azurerm_policy_definition.control["storage"].policy_rule, "Microsoft.Storage/storageAccounts/publicNetworkAccess")
+    error_message = "Storage accounts must not keep public network access."
+  }
+}
+run "recovery_region" {
+  command = plan
+  variables { location = "centralus" }
+  assert {
+    condition     = azurerm_resource_group.hub.location == "centralus" && azurerm_log_analytics_workspace.central.location == "centralus"
+    error_message = "A rehearsal must be able to build the platform in another region."
+  }
+}
+run "reject_location" {
+  command = plan
+  variables { location = "East US 2" }
+  expect_failures = [var.location]
+}
+run "scoped_exemptions" {
+  command = plan
+  variables {
+    exemptions = {
+      archive = {
+        scope     = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive"
+        controls  = ["storage"]
+        approver  = "Security owner"
+        measure   = "Private IP rules reviewed weekly"
+        ticket    = "CHG123456"
+        review_by = "2030-01-01T00:00:00Z"
+      }
+      appliance = {
+        scope     = "/subscriptions/55555555-5555-5555-5555-555555555555/resourceGroups/rg-edge/providers/Microsoft.Network/publicIPAddresses/pip-edge"
+        policy    = "public-ip"
+        approver  = "Network owner"
+        measure   = "Address restricted by upstream filtering"
+        ticket    = "CHG123457"
+        review_by = "2030-01-01T00:00:00Z"
+      }
+    }
+  }
+  assert {
+    condition     = azurerm_resource_group_policy_exemption.approved["archive"].expires_on == "2030-01-01T00:00:00Z" && jsondecode(azurerm_resource_group_policy_exemption.approved["archive"].metadata).approver == "Security owner" && one(azurerm_resource_group_policy_exemption.approved["archive"].policy_definition_reference_ids) == "storage"
+    error_message = "Record the approver, expiry and exempted control."
+  }
+  assert {
+    condition     = length(azurerm_resource_policy_exemption.approved) == 1 && length(azurerm_resource_group_policy_exemption.approved) == 1
+    error_message = "Apply each exemption at its stated scope."
+  }
+}
+run "reject_whole_initiative" {
+  command = plan
+  variables {
+    exemptions = { all = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", approver = "Security owner", measure = "None", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" } }
+  }
+  expect_failures = [var.exemptions]
+}
+run "reject_subscription_wide_exemption" {
+  command = plan
+  variables {
+    exemptions = { all = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444", controls = ["storage"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" } }
+  }
+  expect_failures = [var.exemptions]
+}
+run "reject_exemption_without_review_date" {
+  command = plan
+  variables {
+    exemptions = { all = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "later" } }
+  }
+  expect_failures = [var.exemptions]
 }

@@ -19,7 +19,8 @@ class Evidence(unittest.TestCase):
                 self.rows[sub].update(parent="care-test-applications", public_ip="RequestDisallowedByPolicy",
                     unsafe_storage="RequestDisallowedByPolicy", unsafe_vault="RequestDisallowedByPolicy",
                     cross_team_read="AuthorizationFailed", team_write="AuthorizationFailed",
-                    team_read="Succeeded", vault_audit="CentralWorkspaceConfirmed", egress="Dropped")
+                    team_read="Succeeded", vault_audit="CentralWorkspaceConfirmed", egress="Dropped",
+                    inbound="DeniedByNsg")
         self.claims = self.rows[ids["claims"]]
         self.evidence = dict(tenant_id=tenant, observations=self.rows)
 
@@ -46,6 +47,10 @@ class Evidence(unittest.TestCase):
     def test_wrong_denial(self):
         self.claims["public_ip"] = "AuthorizationFailed"
         self.assertEqual(self.check(), ["claims: public_ip"])
+
+    def test_open_inbound(self):
+        self.claims["inbound"] = "Allowed"
+        self.assertEqual(self.check(), ["claims: inbound"])
 
     def test_missing_log(self):
         del self.claims["vault_audit"]

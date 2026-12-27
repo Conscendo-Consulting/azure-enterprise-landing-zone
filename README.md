@@ -47,7 +47,7 @@ The [migration guide](docs/migration.md) walks from the first score to retiring 
 
 ![Five subscriptions with two application networks peered to a central Azure hub](docs/architecture.svg)
 
-The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Each subscription separately exports activity logs to the management workspace.
+The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Policies start in report-only mode and block once `enforce_policies` is true. The rollout follows [An Azure landing zone with policy as code](https://conscendoconsulting.com/insights/azure-landing-zone/). Each subscription separately exports activity logs to the management workspace.
 
 ### Check the platform and subscription order
 

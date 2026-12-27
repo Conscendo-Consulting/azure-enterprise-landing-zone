@@ -1,6 +1,6 @@
 # Rolling out the healthcare platform
 
-The platform team owns one East US 2 environment per state. Start with five empty subscriptions in one tenant. Claims and intake have different operators and address allocations. Neither team needs permission to deploy infrastructure to inspect it.
+The platform team owns one environment per state, in East US 2 unless `location` names another region. Start with five empty subscriptions in one tenant. Claims and intake have different operators and address allocations. Neither team needs permission to deploy infrastructure to inspect it.
 
 ## Hierarchy and network relationships
 
@@ -52,13 +52,25 @@ For a reserved 10.42.0.0/16, the hub uses 10.42.0.0/24, claims uses 10.42.1.0/24
 ## Review before deployment
 
 1. Select a dedicated non-root management group as parent. Confirm the tenant, group object IDs and subscription owners. Inventory inherited policies, roles, diagnostic settings and current parents. Reserve a non-overlapping /16. Check regional availability and budget before enabling inspection.
-2. Confirm Microsoft.Management, Microsoft.Network, Microsoft.ManagedIdentity, Microsoft.Insights and Microsoft.OperationalInsights are registered where needed. Provider auto-registration is off. Use scoped credentials for resource creation, workspace diagnostics, the two Reader assignments, the monitoring role and management group policy. Keep subscription move rights separate.
+2. Confirm Microsoft.Management, Microsoft.Network, Microsoft.ManagedIdentity, Microsoft.Insights, Microsoft.OperationalInsights and Microsoft.PolicyInsights are registered where needed, plus Microsoft.Security in both application subscriptions before enabling Defender CSPM. Provider auto-registration is off. Use scoped credentials for resource creation, workspace diagnostics, the two Reader assignments, the monitoring role and management group policy. Keep subscription move rights separate.
 3. In enterprise, use the variables block of the [mock fixtures](../enterprise/tests/platform.tftest.hcl) as a field guide. Supply real values privately. Choose a unique prefix and one of dev, test or prod. Isolate each environment with distinct subscriptions, network ranges and access-controlled, locked state. Configure that backend before live initialization. The sample defaults to local state.
 4. Review a saved plan with move_subscriptions left false. The hierarchy and policy will exist but the new policy cannot govern subscriptions outside the applications branch. Confirm any existing equivalent controls before attaching workloads. Review the placement output with the hierarchy owner.
 5. If Terraform will manage membership, review a separate plan with move_subscriptions enabled. It associates all five subscriptions. Approve inherited access changes and recovery rights before any move. Otherwise the hierarchy owner places subscriptions externally and keeps this flag false. Keep one owner for each association.
 
+## Report first, then enforce
+
+Both policy assignments start with `enforce_policies = false`. Azure Policy evaluates resources and lists noncompliance but blocks nothing. Try new rules in a test estate first. After placement, wait for evaluation, give each finding an owner and fix or exempt it. Then review a plan that sets `enforce_policies = true`, try one permitted and one prohibited deployment, and keep both results. To roll back, set it to false and apply the reviewed plan.
+
+An estate that already enforced these assignments stops blocking on its next apply unless it sets `enforce_policies = true`.
+
+## Rehearse recovery in another region
+
+Use a separate state, subscriptions, prefix and address pool, and set `location` to the recovery region. Management group names and policy names come from the prefix and environment, so reusing them collides with the primary estate. Changing `location` on an existing state replaces its resources. Check that the recovery workload deploys under the same policies and can reach shared DNS, keys and monitoring.
+
 ## Acceptance in a dedicated test tenant
 
+- Complete these probes with `enforce_policies = true`. In report-only mode prohibited writes succeed.
+- From each spoke's test NIC, run Network Watcher IP flow verify for an inbound connection from a hub address. Expect Deny by `deny-inbound-from-virtual-network`.
 - Confirm both peerings per spoke show Connected. Inspect effective routes on temporary test NICs. Verify each default next hop against the table and test a denied destination. For inspection, correlate the deny event with firewall logs.
 - Resolve an approved test vault private endpoint from each spoke after adding its DNS record. Check the returned address against the endpoint NIC.
 - With isolated test group members, read the assigned network. Verify writes and cross-team reads fail. After placement, use an authorized test operator to verify a public IP request fails under the applications policy. Check the assignment ID. Immediately remove any unexpected public IP.
