@@ -11,15 +11,12 @@ A healthcare organization is bringing claims and patient intake onto Azure. Each
 | | |
 |---|---|
 | **Decision** | Give each application team its own subscription and read access, while one platform team owns networking, policy and logs. |
-| **Tradeoff** | Policy starts in report-only mode, so prohibited changes still succeed until the platform team turns enforcement on. |
+| **Tradeoff** | Enterprise policy starts in report-only mode, so prohibited changes still succeed until the platform team turns enforcement on. |
 | **How to check it** | Run the mock tests and the two offline migration checks. None needs an Azure account. |
 | **Left out** | Application code and data, firewall allow rules, a policy deployment pipeline and per-team deployment identities. |
 | **Status** | **Preview.** An illustrative example with synthetic data, not client work. It has not been deployed to Azure. Complete [live tenant acceptance](docs/acceptance.md) before relying on it. |
 
-**From conscendo**
-- [An Azure landing zone with policy as code](https://conscendoconsulting.com/insights/azure-landing-zone/) is the reference architecture. This repository covers its report-then-enforce rollout, not its pipeline.
-- [Azure Policy](https://conscendoconsulting.com/services/azure-policy/), [platform engineering](https://conscendoconsulting.com/services/platform-engineering/) and [cloud migration](https://conscendoconsulting.com/services/cloud-migration/) describe how we deliver this work.
-- [Replacing the Azure provisioning queue](https://conscendoconsulting.com/insights/devops-catalog/) is project experience where policy checks applied to self-service requests. This repository is not code from that project.
+[An Azure landing zone with policy as code](https://conscendoconsulting.com/insights/azure-landing-zone/) is the reference architecture. This repository covers its report-then-enforce rollout, not its pipeline.
 
 | Start here | What you can review | Azure access |
 |---|---|---|
@@ -62,7 +59,7 @@ The [migration guide](docs/migration.md) walks from the first score to retiring 
 
 ![Five subscriptions with two application networks peered to a central Azure hub](docs/architecture.svg)
 
-The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Policies start in report-only mode and block once `enforce_policies` is true. A blocked request names the rule and the accepted values. Each subscription separately exports activity logs to the management workspace.
+The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Enterprise assignments start in report-only mode. Setting `enforce_policies` to `true` activates the deny rules for public IPs, storage accounts and Key Vaults. A blocked request names the rule and the accepted values. The Key Vault diagnostics check remains audit-only. It reports missing audit logs without blocking deployment. Each subscription separately exports activity logs to the management workspace.
 
 ### Check the platform and subscription order
 
@@ -83,6 +80,11 @@ Initialization downloads the provider. The tests use mocks and never contact Azu
 ## One application resource group first
 
 [The sandbox walkthrough](docs/sandbox.md) is a smaller starting point: five resources in one subscription you already have.
+
+## From conscendo
+
+- [Azure Policy](https://conscendoconsulting.com/services/azure-policy/), [platform engineering](https://conscendoconsulting.com/services/platform-engineering/) and [cloud migration](https://conscendoconsulting.com/services/cloud-migration/) describe how we deliver this work.
+- [Replacing the Azure provisioning queue](https://conscendoconsulting.com/insights/devops-catalog/) is project experience where policy checks applied to self-service requests. This repository is not code from that project.
 
 ## Further reading
 
