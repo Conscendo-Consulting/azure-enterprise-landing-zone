@@ -20,6 +20,10 @@ run "sandbox" {
     error_message = "Check subnet allocation and implicit egress."
   }
   assert {
+    condition     = strcontains(one(azurerm_resource_group_policy_assignment.no_public_ip.non_compliance_message).content, "public IP")
+    error_message = "A blocked request must name the rule."
+  }
+  assert {
     condition     = azurerm_resource_group_policy_assignment.no_public_ip.enforce && azurerm_resource_group_policy_assignment.no_public_ip.resource_group_id == azurerm_resource_group.app.id && one(jsondecode(azurerm_resource_group_policy_assignment.no_public_ip.parameters).listOfResourceTypesNotAllowed.value) == "Microsoft.Network/publicIPAddresses"
     error_message = "Public IP guardrail missing or scoped incorrectly."
   }

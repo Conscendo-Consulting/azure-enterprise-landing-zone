@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased
+
+- Policy assignments now return a message that names the rule and the accepted values.
+- Added a decision record and moved the single sandbox walkthrough to `docs/sandbox.md`.
+
 ## 0.1.0-rc.3
 
 - Reject `--allow` in tag-only reviews. Normal reviews now distinguish approved destructive changes from plans with none.

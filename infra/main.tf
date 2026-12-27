@@ -40,6 +40,9 @@ resource "azurerm_resource_group_policy_assignment" "no_public_ip" {
     listOfResourceTypesNotAllowed = { value = ["Microsoft.Network/publicIPAddresses"] }
   })
   enforce = true
+  non_compliance_message {
+    content = "Public IP addresses are not allowed here. Remove the public IP address resource, or ask the platform team for an exemption."
+  }
 }
 
 resource "azurerm_virtual_network" "app" {
