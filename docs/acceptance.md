@@ -1,6 +1,6 @@
 # Handoff evidence
 
-Run the [platform probes](platform.md) after placement and policy propagation in a dedicated test tenant. Preserve original evidence with timestamps and correlation IDs in a restricted system. Use synthetic resources and test identities. Do not put live files in the repository.
+Run the [platform probes](platform.md) after placement, enforcement (`enforce_policies = true`) and policy propagation in a dedicated test tenant. Preserve original evidence with timestamps and correlation IDs in a restricted system. Use synthetic resources and test identities. Do not put live files in the repository.
 
 ## Independent review
 
@@ -14,6 +14,7 @@ Have a reviewer obtain inventory separately from the operator who collects obser
 |---|---|
 | public_ip, unsafe_storage, unsafe_vault | For each prohibited write, verify RequestDisallowedByPolicy and the assigned policy ID |
 | team_read | Confirm Succeeded on its own virtual network |
+| inbound | Enter DeniedByNsg after IP flow verify or an effective rule check shows `deny-inbound-from-virtual-network` blocking a connection from a hub address |
 | team_write, cross_team_read | Confirm AuthorizationFailed on a write and on reading the opposite spoke |
 | vault_audit | Perform a synthetic audited action and confirm its vault and correlation ID at the expected destination before entering CentralWorkspaceConfirmed |
 | egress | Verify Dropped against the route and failed probe, or FirewallDenied against the matching firewall deny log |

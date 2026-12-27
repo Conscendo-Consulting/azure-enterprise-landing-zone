@@ -51,6 +51,7 @@ def verify(expected, evidence, now):
                 "cross_team_read": "AuthorizationFailed",
                 "team_write": "AuthorizationFailed",
                 "team_read": "Succeeded",
+                "inbound": "DeniedByNsg",
                 "vault_audit": "CentralWorkspaceConfirmed",
                 "egress": "FirewallDenied" if expected["profile"] == "inspected" else "Dropped",
             }.items():

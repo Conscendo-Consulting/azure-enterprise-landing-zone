@@ -15,7 +15,7 @@ resource "azurerm_management_group_policy_assignment" "deny_ip" {
   management_group_id  = azurerm_management_group.branch["applications"].id
   policy_definition_id = "/providers/Microsoft.Authorization/policyDefinitions/6c112d4e-5bc7-47ae-a041-ea2d9dccd749"
   parameters           = jsonencode({ listOfResourceTypesNotAllowed = { value = ["Microsoft.Network/publicIPAddresses"] } })
-  enforce              = true
+  enforce              = var.enforce_policies
 }
 resource "azurerm_management_group_subscription_association" "placement" {
   provider            = azurerm.management

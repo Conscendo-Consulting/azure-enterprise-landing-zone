@@ -5,6 +5,11 @@
 - Added migration checks: a six-question readiness score with security and recovery holds, and a Terraform plan gate for destructive changes.
 - Added a network security group to each enterprise spoke that denies inbound traffic from the virtual network.
 - Documented the spoke module contract and how to upgrade it.
+- **Action needed for an enforced estate.** Enterprise policy assignments now report without blocking unless `enforce_policies` is true.
+- The storage rule also requires disabled public network access.
+- Added time-limited policy exemptions with approver, compensating measure, ticket and review date.
+- Added a `location` variable to the sandbox and enterprise roots for recovery rehearsals.
+- The handoff check requires evidence that each spoke blocks inbound traffic.
 - Upgraded all three roots to AzureRM 5.16. The private DNS zone links now reference the zone by ID.
 
 Existing enterprise states gain two resources per spoke on the next plan. The single sandbox in infra is unchanged.
