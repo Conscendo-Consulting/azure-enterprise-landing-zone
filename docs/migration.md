@@ -51,11 +51,11 @@ python3 migration/plan_gate.py review.tfplan.json
 
 | Exit | Meaning |
 |---|---|
-| 0 | No destroy, replacement or forget was found. A person still reviews the plan |
+| 0 | No unapproved destructive change was found. A person still reviews the plan |
 | 1 | Listed changes are held |
-| 2 | The plan is unreadable, errored, incomplete or in an unknown format |
+| 2 | Invalid arguments or an unreadable, errored, incomplete or unsupported plan |
 
-Add `--tags-only` when a release is only meant to change tags. It also holds creations and any other attribute change. Approve an intentional replacement with `--allow` and the exact address. An approval that matches nothing is held so it cannot carry over to a later change. A replacement that holds data needs its own migration and recovery plan.
+Add `--tags-only` when a release is only meant to change tags. This mode holds creates, destroys, replacements, removals from state and updates to other attributes. Combining `--tags-only` with `--allow` exits with code 2. For a separately reviewed destructive change, run the gate without `--tags-only` and pass `--allow` with the exact resource address. Review the action and the saved plan because the approval matches an address only. An approval that matches nothing is held so it cannot carry over to a later change. A replacement that holds data needs its own migration and recovery plan.
 
 Plan files and their JSON can contain secrets. Keep them private and delete the JSON after review. The repository ignores `*.tfplan` and `*.tfplan.json`. The gate prints addresses and attribute names, never values. It cannot tell whether an update in place will interrupt a service.
 

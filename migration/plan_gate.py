@@ -38,6 +38,8 @@ def _has_unknown(value):
 
 def review(plan, allow=(), tags_only=False):
     """Return the reasons to hold the plan. An empty list means none were found."""
+    if tags_only and allow:
+        raise ValueError("Tag-only plans cannot have destructive approvals")
     if str(plan.get("format_version", "")).split(".")[0] != "1":
         raise ValueError("Unsupported plan format")
     if plan.get("errored") or plan.get("complete") is False or plan.get("deferred_changes"):
@@ -74,10 +76,11 @@ def review(plan, allow=(), tags_only=False):
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("plan", type=Path, help="JSON from terraform show -json")
-    parser.add_argument("--allow", action="append", default=[], metavar="ADDRESS",
-                        help="a reviewed destroy or replacement, by exact address")
-    parser.add_argument("--tags-only", action="store_true",
-                        help="also hold anything other than tag updates")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--allow", action="append", default=[], metavar="ADDRESS",
+                      help="approve a destroy, replacement or forget by exact address")
+    mode.add_argument("--tags-only", action="store_true",
+                      help="hold all managed changes except tag updates")
     args = parser.parse_args(argv)
     try:
         findings = review(json.loads(args.plan.read_text()), args.allow, args.tags_only)
@@ -87,7 +90,10 @@ def main(argv):
     for finding in findings:
         print("HOLD", finding)
     if not findings:
-        print("No destructive changes found. Review the plan before applying it.")
+        if args.allow:
+            print("Only approved destructive changes found. Review the plan before applying it.")
+        else:
+            print("No destructive changes found. Review the plan before applying it.")
     return int(bool(findings))
 
 

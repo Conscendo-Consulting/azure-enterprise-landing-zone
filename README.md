@@ -34,7 +34,7 @@ python3 migration/readiness.py migration/candidates.example.json
  95  customer-portal  HOLD: recovery has not been demonstrated
 ```
 
-**Would you approve this Terraform plan?** A tag change should not replace a storage account. The plan gate reads the saved plan and holds any destroy, replacement or forget that a reviewer has not approved by address.
+**Would you approve this Terraform plan?** A tag change should not replace a storage account. The plan gate holds unapproved destroys, replacements and removals from state. Use `--tags-only` for a tag change. This mode rejects destructive approvals.
 
 ```sh
 terraform -chdir=enterprise show -json review.tfplan > review.tfplan.json

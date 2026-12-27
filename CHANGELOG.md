@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.1.0-rc.3
+
+- Reject `--allow` in tag-only reviews. Normal reviews now distinguish approved destructive changes from plans with none.
+- Reject full initiative waivers, including combinations of configured exemptions on a resource and its ancestors. Review existing exemptions before upgrading.
+- Order resource group and resource exemptions after Terraform-managed subscription placement. Verify external placement and policy propagation separately.
+
 ## 0.1.0-rc.2
 
 - Added migration checks: a six-question readiness score with security and recovery holds, and a Terraform plan gate for destructive changes.

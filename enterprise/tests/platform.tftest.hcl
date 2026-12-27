@@ -264,3 +264,45 @@ run "reject_exemption_without_review_date" {
   }
   expect_failures = [var.exemptions]
 }
+
+run "reject_all_named_controls" {
+  command = plan
+  variables {
+    exemptions = { all = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault", "diagnostics"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" } }
+  }
+  expect_failures = [var.exemptions]
+}
+run "reject_split_waivers" {
+  command = plan
+  variables {
+    exemptions = {
+      first  = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
+      second = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/RG-Archive", controls = ["diagnostics"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
+    }
+  }
+  expect_failures = [var.exemptions]
+}
+run "reject_inherited_full_waiver" {
+  command = plan
+  variables {
+    exemptions = {
+      parent = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
+      child  = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive/providers/Microsoft.KeyVault/vaults/archive-vault", controls = ["diagnostics"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
+    }
+  }
+  expect_failures = [var.exemptions]
+}
+run "allow_partial_waivers_after_placement" {
+  command = plan
+  variables {
+    move_subscriptions = true
+    exemptions = {
+      first  = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
+      second = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive-other", controls = ["diagnostics"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
+    }
+  }
+  assert {
+    condition     = length(azurerm_management_group_subscription_association.placement) == 5 && length(azurerm_resource_group_policy_exemption.approved) == 2
+    error_message = "Keep separate resource groups independent when managing placement."
+  }
+}

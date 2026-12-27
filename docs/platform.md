@@ -59,7 +59,7 @@ For a reserved 10.42.0.0/16, the hub uses 10.42.0.0/24, claims uses 10.42.1.0/24
 
 ## Report first, then enforce
 
-Both policy assignments start with `enforce_policies = false`. Azure Policy evaluates resources and lists noncompliance but blocks nothing. Try new rules in a test estate first. After placement, wait for evaluation, give each finding an owner and fix or exempt it. Then review a plan that sets `enforce_policies = true`, try one permitted and one prohibited deployment, and keep both results. To roll back, set it to false and apply the reviewed plan.
+Both policy assignments start with `enforce_policies = false`. Azure Policy evaluates resources and lists noncompliance but blocks nothing. Try new rules in a test estate first. Terraform orders both types of exemption after managed subscription placement. Allow time for Azure to propagate the hierarchy change. For externally managed placement, verify the parent before submitting exemptions. In either case, wait for evaluation, give each finding an owner and fix or exempt it. Then review a plan that sets `enforce_policies = true`, try one permitted and one prohibited deployment, and keep both results. To roll back, set it to false and apply the reviewed plan.
 
 An estate that already enforced these assignments stops blocking on its next apply unless it sets `enforce_policies = true`.
 

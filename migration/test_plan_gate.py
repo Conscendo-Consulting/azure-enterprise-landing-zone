@@ -50,6 +50,12 @@ class PlanGate(unittest.TestCase):
         self.assertEqual(review(plan(pending), tags_only=True), [f"changes key: {ACCOUNT}"])
         self.assertTrue(review(plan(change(ACCOUNT, ["create"])), tags_only=True))
 
+    def test_tag_only_cannot_approve_destructive_changes(self):
+        for actions in (["delete"], ["forget"], ["create", "forget"],
+                        ["delete", "create"], ["create", "delete"]):
+            with self.subTest(actions=actions), self.assertRaises(ValueError):
+                review(plan(change(ACCOUNT, actions)), allow=[ACCOUNT], tags_only=True)
+
     def test_data_reads_are_ignored(self):
         read = change("data.azurerm_client_config.current", ["delete"], mode="data")
         self.assertEqual(review(plan(read)), [])
