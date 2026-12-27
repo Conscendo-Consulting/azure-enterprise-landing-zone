@@ -6,6 +6,8 @@
 
 A healthcare organization is bringing claims and patient intake onto Azure. Each team needs to inspect its own environment. Network engineers need one place to control egress, and operations needs to trace changes across subscriptions. The examples use synthetic identifiers and deploy no patient data or application code.
 
+> **Preview.** The tests run against mocks and local fixtures. This platform has not yet been deployed to Azure. Complete [live tenant acceptance](docs/acceptance.md) before relying on it.
+
 | Start here | What you can review | Azure access |
 |---|---|---|
 | [Request tests](infra/request) | Check a network allocation and group identifiers | None |
