@@ -9,15 +9,21 @@ resource "azurerm_management_group" "branch" {
   name                       = "${local.name}-${each.key}"
   parent_management_group_id = azurerm_management_group.estate.id
 }
+locals {
+  public_ip_definition = "/providers/Microsoft.Authorization/policyDefinitions/6c112d4e-5bc7-47ae-a041-ea2d9dccd749"
+  public_ip_parameters = jsonencode({ listOfResourceTypesNotAllowed = { value = ["Microsoft.Network/publicIPAddresses"] } })
+  public_ip_message    = "Public IP addresses are not allowed here. Remove the public IP address resource, or ask the platform team for an exemption."
+}
 resource "azurerm_management_group_policy_assignment" "deny_ip" {
   provider             = azurerm.management
   name                 = "deny-public-ip"
   management_group_id  = azurerm_management_group.branch["applications"].id
-  policy_definition_id = "/providers/Microsoft.Authorization/policyDefinitions/6c112d4e-5bc7-47ae-a041-ea2d9dccd749"
-  parameters           = jsonencode({ listOfResourceTypesNotAllowed = { value = ["Microsoft.Network/publicIPAddresses"] } })
-  enforce              = var.enforce_policies
+  policy_definition_id = local.public_ip_definition
+  parameters           = local.public_ip_parameters
+  enforce              = contains(local.enforced, "public-ip")
+  metadata             = jsonencode({ revision = var.revision })
   non_compliance_message {
-    content = "Public IP addresses are not allowed here. Remove the public IP address resource, or ask the platform team for an exemption."
+    content = local.public_ip_message
   }
 }
 resource "azurerm_management_group_subscription_association" "placement" {

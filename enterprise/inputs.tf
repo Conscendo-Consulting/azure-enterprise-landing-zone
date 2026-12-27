@@ -70,8 +70,41 @@ variable "location" {
     error_message = "Use the short region name, such as eastus2 or centralus."
   }
 }
+variable "enforced_controls" {
+  description = "Rules that block in the applications group. The rest only report. Add one at a time after its findings are reviewed."
+  type        = set(string)
+  default     = []
+  nullable    = false
+  validation {
+    condition     = length(setsubtract(var.enforced_controls, ["public-ip", "storage", "anonymous-blob", "vault"])) == 0
+    error_message = "Name rules from public-ip, storage, anonymous-blob and vault. The diagnostics rule only audits."
+  }
+}
+variable "rule_test" {
+  description = "Optional separate subscription where the named rules block before the applications group enforces them."
+  type        = object({ subscription_id = string, controls = set(string) })
+  default     = null
+  validation {
+    condition = var.rule_test == null ? true : try(
+      can(regex("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", var.rule_test.subscription_id)) &&
+      !contains(values(var.subscriptions), var.rule_test.subscription_id) &&
+      length(var.rule_test.controls) > 0 &&
+    length(setsubtract(var.rule_test.controls, ["public-ip", "storage", "anonymous-blob", "vault"])) == 0, false)
+    error_message = "Use a sixth subscription and name at least one rule from public-ip, storage, anonymous-blob and vault."
+  }
+}
+variable "revision" {
+  description = "Git commit of the reviewed source, recorded on each assignment."
+  type        = string
+  default     = "unrecorded"
+  nullable    = false
+  validation {
+    condition     = var.revision == "unrecorded" || can(regex("^[0-9a-f]{40}$", var.revision))
+    error_message = "Supply the full 40 character commit, for example from git rev-parse HEAD."
+  }
+}
 variable "enforce_policies" {
-  description = "False reports noncompliance without blocking. Set true after the findings are reviewed."
+  description = "True blocks with every rule at once. Leave false to enforce rule by rule with enforced_controls."
   type        = bool
   default     = false
   nullable    = false

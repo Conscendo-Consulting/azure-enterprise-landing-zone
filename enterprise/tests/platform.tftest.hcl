@@ -130,7 +130,7 @@ run "baseline_controls" {
     error_message = "No paid plan or privileged eligibility by default."
   }
   assert {
-    condition     = length(azurerm_policy_definition.control) == 3 && alltrue([for key in ["vault", "storage"] : jsondecode(azurerm_policy_definition.control[key].policy_rule).then.effect == "deny"])
+    condition     = length(azurerm_policy_definition.control) == 4 && alltrue([for key in ["vault", "storage", "anonymous-blob"] : jsondecode(azurerm_policy_definition.control[key].policy_rule).then.effect == "[parameters('effect')]"])
     error_message = "Keep storage, vault and diagnostic coverage."
   }
 }
@@ -180,25 +180,72 @@ run "reject_invalid_schedule" {
 run "report_only_by_default" {
   command = plan
   assert {
-    condition     = !azurerm_management_group_policy_assignment.deny_ip.enforce && !azurerm_management_group_policy_assignment.health.enforce
+    condition     = !azurerm_management_group_policy_assignment.deny_ip.enforce && alltrue([for p in values(jsondecode(azurerm_management_group_policy_assignment.health.parameters)) : p.value == "Audit"])
     error_message = "New policy must report findings before it blocks anything."
+  }
+  assert {
+    condition     = length(azurerm_subscription_policy_assignment.health_test) == 0 && length(azurerm_management_group.rule_test) == 0
+    error_message = "The test stage is opt in."
   }
 }
 run "enforcement_opt_in" {
   command = plan
   variables { enforce_policies = true }
   assert {
-    condition     = azurerm_management_group_policy_assignment.deny_ip.enforce && azurerm_management_group_policy_assignment.health.enforce
-    error_message = "Enforcement must cover both assignments."
+    condition     = azurerm_management_group_policy_assignment.deny_ip.enforce && alltrue([for p in values(jsondecode(azurerm_management_group_policy_assignment.health.parameters)) : p.value == "Deny"])
+    error_message = "The single switch must still enforce every rule."
   }
   assert {
-    condition     = toset([for m in azurerm_management_group_policy_assignment.health.non_compliance_message : m.policy_definition_reference_id]) == toset(["storage", "vault", "diagnostics"])
+    condition     = toset([for m in azurerm_management_group_policy_assignment.health.non_compliance_message : m.policy_definition_reference_id]) == toset(["storage", "anonymous-blob", "vault", "diagnostics"])
     error_message = "Every baseline control needs its own block message."
   }
   assert {
     condition     = strcontains(one(azurerm_management_group_policy_assignment.deny_ip.non_compliance_message).content, "public IP")
     error_message = "The public IP block must name the rule."
   }
+}
+run "enforce_one_rule" {
+  command = plan
+  variables { enforced_controls = ["anonymous-blob"] }
+  assert {
+    condition     = { for k, p in jsondecode(azurerm_management_group_policy_assignment.health.parameters) : k => p.value } == { "effect-anonymous-blob" = "Deny", "effect-storage" = "Audit", "effect-vault" = "Audit" } && !azurerm_management_group_policy_assignment.deny_ip.enforce
+    error_message = "Enforcing one rule must leave the others reporting."
+  }
+}
+run "test_before_applications" {
+  command = plan
+  variables {
+    move_subscriptions = true
+    rule_test          = { subscription_id = "99999999-9999-9999-9999-999999999999", controls = ["storage"] }
+    revision           = "0123456789012345678901234567890123456789"
+  }
+  assert {
+    condition     = jsondecode(azurerm_subscription_policy_assignment.health_test[0].parameters)["effect-storage"].value == "Deny" && jsondecode(azurerm_management_group_policy_assignment.health.parameters)["effect-storage"].value == "Audit" && !azurerm_subscription_policy_assignment.deny_ip_test[0].enforce
+    error_message = "A rule on test must block there and keep reporting for applications."
+  }
+  assert {
+    condition     = output.policy_record.revision == "0123456789012345678901234567890123456789" && output.policy_record.test.blocks == tolist(["storage"]) && length(output.policy_record.applications) == 0
+    error_message = "Record which revision blocks where."
+  }
+  assert {
+    condition     = length(azurerm_management_group_subscription_association.placement) == 5 && length(azurerm_management_group_subscription_association.rule_test) == 1
+    error_message = "The test subscription is placed apart from the five."
+  }
+}
+run "reject_unknown_control" {
+  command = plan
+  variables { enforced_controls = ["diagnostics"] }
+  expect_failures = [var.enforced_controls]
+}
+run "reject_test_on_application_subscription" {
+  command = plan
+  variables { rule_test = { subscription_id = "44444444-4444-4444-4444-444444444444", controls = ["vault"] } }
+  expect_failures = [var.rule_test]
+}
+run "reject_short_revision" {
+  command = plan
+  variables { revision = "abc123" }
+  expect_failures = [var.revision]
 }
 run "storage_network_access" {
   command = plan
@@ -276,7 +323,7 @@ run "reject_exemption_without_review_date" {
 run "reject_all_named_controls" {
   command = plan
   variables {
-    exemptions = { all = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault", "diagnostics"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" } }
+    exemptions = { all = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "anonymous-blob", "vault", "diagnostics"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" } }
   }
   expect_failures = [var.exemptions]
 }
@@ -284,7 +331,7 @@ run "reject_split_waivers" {
   command = plan
   variables {
     exemptions = {
-      first  = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
+      first  = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault", "anonymous-blob"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
       second = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/RG-Archive", controls = ["diagnostics"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
     }
   }
@@ -294,7 +341,7 @@ run "reject_inherited_full_waiver" {
   command = plan
   variables {
     exemptions = {
-      parent = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
+      parent = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive", controls = ["storage", "vault", "anonymous-blob"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
       child  = { scope = "/subscriptions/44444444-4444-4444-4444-444444444444/resourceGroups/rg-archive/providers/Microsoft.KeyVault/vaults/archive-vault", controls = ["diagnostics"], approver = "Security owner", measure = "Review", ticket = "CHG123456", review_by = "2030-01-01T00:00:00Z" }
     }
   }
