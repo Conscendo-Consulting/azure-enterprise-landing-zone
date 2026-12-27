@@ -4,6 +4,8 @@ Use the enterprise root directly when five dedicated subscriptions already exist
 
 ```mermaid
 flowchart TD
+  accTitle: Subscription provisioning and handoff
+  accDescr: Verify existing subscriptions or order five new ones before transferring the approved inventory.
   A[Review the five roles] --> B{Existing subscriptions?}
   B -->|Yes| C[Verify ownership and inventory]
   B -->|No| D[Approve MCA order and billing scope]
@@ -13,6 +15,11 @@ flowchart TD
   C --> G[Transfer IDs to enterprise state inputs]
   G --> H[Review governance and placement]
   H --> I[Collect evidence before team handoff]
+  classDef default fill:#f2f5f8,stroke:#65798e,color:#10243d
+  classDef focus fill:#10243d,stroke:#ff7900,stroke-width:2px,color:#ffffff
+  classDef result fill:#ffffff,stroke:#b44b00,stroke-width:2px,color:#10243d
+  class B focus
+  class I result
 ```
 
 ## Billing decision
