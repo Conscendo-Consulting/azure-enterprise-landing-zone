@@ -59,6 +59,10 @@ Add `--tags-only` when a release is only meant to change tags. It also holds cre
 
 Plan files and their JSON can contain secrets. Keep them private and delete the JSON after review. The repository ignores `*.tfplan` and `*.tfplan.json`. The gate prints addresses and attribute names, never values. It cannot tell whether an update in place will interrupt a service.
 
+### Upgrading an existing state to AzureRM 5
+
+Back up each state first, then run `terraform init` and save a plan against the existing environment. Run the plan gate and hold any replacement. The private DNS zone links changed to `private_dns_zone_id`, and replacing a link interrupts private name resolution. The mock tests cannot show how an existing state upgrades.
+
 ### Upgrading the shared spoke module
 
 Both spokes use [one module](../enterprise/modules/spoke), so one change reaches both teams. Plan against each existing environment, run the gate and keep the source revision, plan review and verification result together. Use a `moved` block when a resource address changes so Terraform does not destroy and recreate it. See [Scaling Azure delivery with Terraform](https://conscendoconsulting.com/insights/terraform-azure-automation/).

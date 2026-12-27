@@ -22,14 +22,13 @@ locals {
   networks = { hub = azurerm_virtual_network.hub.id, claims = module.claims.id, intake = module.intake.id }
 }
 resource "azurerm_private_dns_zone_virtual_network_link" "links" {
-  provider              = azurerm.connectivity
-  for_each              = local.networks
-  name                  = "link-${each.key}"
-  resource_group_name   = azurerm_resource_group.hub.name
-  private_dns_zone_name = azurerm_private_dns_zone.vault.name
-  virtual_network_id    = each.value
-  registration_enabled  = false
-  tags                  = local.tags
+  provider             = azurerm.connectivity
+  for_each             = local.networks
+  name                 = "link-${each.key}"
+  private_dns_zone_id  = azurerm_private_dns_zone.vault.id
+  virtual_network_id   = each.value
+  registration_enabled = false
+  tags                 = local.tags
 }
 resource "azurerm_virtual_network_peering" "outbound" {
   provider                  = azurerm.connectivity

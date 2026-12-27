@@ -5,6 +5,7 @@
 - Added migration checks: a six-question readiness score with security and recovery holds, and a Terraform plan gate for destructive changes.
 - Added a network security group to each enterprise spoke that denies inbound traffic from the virtual network.
 - Documented the spoke module contract and how to upgrade it.
+- Upgraded all three roots to AzureRM 5.16. The private DNS zone links now reference the zone by ID.
 
 Existing enterprise states gain two resources per spoke on the next plan. The single sandbox in infra is unchanged.
 
