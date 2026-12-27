@@ -1,6 +1,6 @@
 # Release notes
 
-## 0.4.0 · 2026-12-27
+## 0.4.0-preview · 2026-12-27
 
 **Preview.** Enterprise deny rules start in report-only mode. Key Vault diagnostics remain audit-only after enforcement. The standalone sandbox enforces its public IP restriction immediately. Complete [live tenant acceptance](docs/acceptance.md) before relying on the platform.
 
