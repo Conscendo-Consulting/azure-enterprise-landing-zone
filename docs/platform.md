@@ -6,6 +6,8 @@ The platform team owns one environment per state, in East US 2 unless `location`
 
 ```mermaid
 flowchart TD
+  accTitle: Management groups and spoke peering
+  accDescr: Dotted lines indicate proposed placement. Claims and intake peer with the hub and the inventory identity reads workspace monitoring data.
   P[Approved parent] --> E[Environment]
   E --> F[Platform management group]
   E --> A[Applications management group]
@@ -17,6 +19,11 @@ flowchart TD
   X <-->|Peering| C
   Y <-->|Peering| C
   I -->|Monitoring Reader| M
+  classDef default fill:#f2f5f8,stroke:#65798e,color:#10243d
+  classDef focus fill:#10243d,stroke:#ff7900,stroke-width:2px,color:#ffffff
+  classDef result fill:#ffffff,stroke:#b44b00,stroke-width:2px,color:#10243d
+  class F,A focus
+  class X,Y result
 ```
 
 Dotted links show proposed subscription placement.

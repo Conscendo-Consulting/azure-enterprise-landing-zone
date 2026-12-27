@@ -73,15 +73,22 @@ A platform engineer receives an approved subscription, an Entra group and a netw
 
 ```mermaid
 flowchart TD
+  accTitle: Claims sandbox provisioning
+  accDescr: Check the request, create the network and public IP restriction, then verify Reader access.
   A[Approved request] --> B{Valid identifiers and network?}
   B -->|No| C[Stop the plan]
-  B -->|Yes| D[Claims resource group in East US 2]
+  B -->|Yes| D[Claims resource group in the selected region]
   D --> E[Policy denies new public IP resources]
   D --> F[Virtual network /24]
   F --> G[Application subnet /26]
   G --> H[Assign Reader to claims group]
   E --> H
   H --> I[Verify effective rights and policy enforcement]
+  classDef default fill:#f2f5f8,stroke:#65798e,color:#10243d
+  classDef focus fill:#10243d,stroke:#ff7900,stroke-width:2px,color:#ffffff
+  classDef result fill:#ffffff,stroke:#b44b00,stroke-width:2px,color:#10243d
+  class B focus
+  class I result
 ```
 
 The platform team owns changes. The group receives Reader at resource group scope. Inherited permissions still apply. Disabling default outbound access on the subnet leaves explicit network paths possible. The public IP policy does not prevent public endpoints on managed services.

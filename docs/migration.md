@@ -4,14 +4,21 @@ The platform in this repository is the destination. This guide covers the decisi
 
 ```mermaid
 flowchart TD
+  accTitle: Migration readiness and release review
+  accDescr: Hold a migration for missing controls, untested recovery or unapproved changes. Verify the new environment before retiring the old one.
   A[Score candidates] --> B{Controls verified and recovery rehearsed?}
   B -->|No| C[Hold and close the gap]
   B -->|Yes| D[Rehearse cutover and rollback]
   D --> E[Review the Terraform plan]
-  E --> F{Destroys or replaces anything?}
-  F -->|Unapproved| G[Hold the release]
+  E --> F{Any unapproved destroy, replacement or removal from state?}
+  F -->|Yes| G[Hold the release]
   F -->|No| H[Apply, then collect handoff evidence]
   H --> I[Retire the old environment after a full operating cycle]
+  classDef default fill:#f2f5f8,stroke:#65798e,color:#10243d
+  classDef focus fill:#10243d,stroke:#ff7900,stroke-width:2px,color:#ffffff
+  classDef result fill:#ffffff,stroke:#b44b00,stroke-width:2px,color:#10243d
+  class B,F focus
+  class H result
 ```
 
 ## 1. Choose the first workload
