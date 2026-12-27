@@ -49,7 +49,8 @@ resource "azurerm_security_center_subscription_pricing" "intake" {
 locals {
   controls = {
     storage = {
-      title = "Require HTTPS, TLS 1.2 and disabled public and anonymous storage access"
+      title   = "Require HTTPS, TLS 1.2 and disabled public and anonymous storage access"
+      message = "Storage accounts need HTTPS-only traffic set to true, minimum TLS version TLS1_2, blob public access false and public network access Disabled."
       rule = jsonencode({
         if = { allOf = [
           { field = "type", equals = "Microsoft.Storage/storageAccounts" },
@@ -64,7 +65,8 @@ locals {
       })
     }
     vault = {
-      title = "Require disabled Key Vault public network access and purge protection"
+      title   = "Require disabled Key Vault public network access and purge protection"
+      message = "Key Vaults need public network access Disabled and purge protection enabled."
       rule = jsonencode({
         if = { allOf = [
           { field = "type", equals = "Microsoft.KeyVault/vaults" },
@@ -77,7 +79,8 @@ locals {
       })
     }
     diagnostics = {
-      title = "Audit Key Vault audit events against the central workspace"
+      title   = "Audit Key Vault audit events against the central workspace"
+      message = "Key Vaults need a diagnostic setting that sends AuditEvent logs to the central workspace."
       rule = jsonencode({
         if = { field = "type", equals = "Microsoft.KeyVault/vaults" }
         then = { effect = "auditIfNotExists", details = {
@@ -127,6 +130,14 @@ resource "azurerm_management_group_policy_assignment" "health" {
   management_group_id  = azurerm_management_group.branch["applications"].id
   policy_definition_id = azurerm_management_group_policy_set_definition.health.id
   enforce              = var.enforce_policies
+  # A blocked engineer reads the rule and the accepted values, not just "denied".
+  dynamic "non_compliance_message" {
+    for_each = local.controls
+    content {
+      policy_definition_reference_id = non_compliance_message.key
+      content                        = non_compliance_message.value.message
+    }
+  }
 }
 
 variable "vaults" {

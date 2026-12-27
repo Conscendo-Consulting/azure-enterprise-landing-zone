@@ -191,6 +191,14 @@ run "enforcement_opt_in" {
     condition     = azurerm_management_group_policy_assignment.deny_ip.enforce && azurerm_management_group_policy_assignment.health.enforce
     error_message = "Enforcement must cover both assignments."
   }
+  assert {
+    condition     = toset([for m in azurerm_management_group_policy_assignment.health.non_compliance_message : m.policy_definition_reference_id]) == toset(["storage", "vault", "diagnostics"])
+    error_message = "Every baseline control needs its own block message."
+  }
+  assert {
+    condition     = strcontains(one(azurerm_management_group_policy_assignment.deny_ip.non_compliance_message).content, "public IP")
+    error_message = "The public IP block must name the rule."
+  }
 }
 run "storage_network_access" {
   command = plan
