@@ -1,9 +1,13 @@
 # Release notes
 
-## 0.1.0-rc.4
+## 0.4.0 · 2026-12-27
+
+**Preview.** Enterprise deny rules start in report-only mode. Key Vault diagnostics remain audit-only after enforcement. The standalone sandbox enforces its public IP restriction immediately. Complete [live tenant acceptance](docs/acceptance.md) before relying on the platform.
 
 - Policy assignments now return a message that names the rule and the accepted values.
-- Added a decision record and moved the single sandbox walkthrough to `docs/sandbox.md`.
+- Explain the rollout in a [decision record](docs/decision-001.md) and provide a separate [sandbox walkthrough](docs/sandbox.md).
+- Refresh the architecture diagram and link the walkthrough to related design guidance.
+- Enable automatic squash merges for eligible Dependabot patch and minor updates after required checks pass.
 
 ## 0.1.0-rc.3
 
