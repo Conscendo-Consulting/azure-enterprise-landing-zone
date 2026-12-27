@@ -22,6 +22,7 @@ def inspect(archive):
         path = name[len(PREFIX):]
         if not (path in {"LICENSE", ".gitignore", "docs/conscendo.png", "docs/architecture.svg",
                          ".github/workflows/infra.yml",
+                         ".github/workflows/dependabot-auto-merge.yml",
                          ".github/dependabot.yml", ".editorconfig",
                          "migration/candidates.example.json"} or
                 path.endswith((".md", ".tf", ".tftest.hcl", "/.terraform.lock.hcl")) or
