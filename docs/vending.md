@@ -36,4 +36,4 @@ Verify PRIVATE_DIR is an existing access-controlled absolute path before export.
 
 Keep billing state outside the application teardown. The configuration uses prevent_destroy and provider cancellation protection. Removing configuration can defeat lifecycle safeguards. Never use destruction as a rollback for an order. For retirement, inventory resources, move retained workloads, preserve required logs and obtain separate billing approval for each cancellation. Reconcile the billing inventory and Terraform state after retirement.
 
-[Azure subscription creation](https://learn.microsoft.com/azure/cost-management-billing/manage/create-subscription) · [AzureRM subscription lifecycle](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/subscription)
+[Azure subscription creation](https://learn.microsoft.com/azure/cost-management-billing/manage/create-subscription) · [AzureRM subscription lifecycle](https://registry.terraform.io/providers/hashicorp/azurerm/5.16.0/docs/resources/subscription)

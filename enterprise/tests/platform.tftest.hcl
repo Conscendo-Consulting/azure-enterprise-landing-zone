@@ -40,6 +40,13 @@ run "inspected" {
     error_message = "Check firewall, telemetry and inheritance."
   }
 }
+run "spoke_inbound_closed" {
+  command = plan
+  assert {
+    condition     = module.claims.inbound == "Deny" && module.intake.inbound == "Deny"
+    error_message = "Each spoke must start with inbound network traffic denied."
+  }
+}
 run "reject_pool" {
   command = plan
   variables { pool = "10.1.1.0/16" }

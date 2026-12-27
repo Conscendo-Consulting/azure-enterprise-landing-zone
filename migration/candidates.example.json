@@ -1,0 +1,18 @@
+{
+  "reporting-portal": {
+    "business_value": "second",
+    "technical_complexity": "first",
+    "dependencies": "second",
+    "operations": "second",
+    "security": "second",
+    "recovery": "second"
+  },
+  "customer-portal": {
+    "business_value": "second",
+    "technical_complexity": "second",
+    "dependencies": "second",
+    "operations": "second",
+    "security": "second",
+    "recovery": "first"
+  }
+}

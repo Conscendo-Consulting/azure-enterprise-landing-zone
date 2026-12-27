@@ -10,6 +10,7 @@ The platform processes synthetic infrastructure requests. No patient records, id
 | Unprotected blob storage | Deny account writes unless HTTPS is required, the minimum TLS value is TLS1_2 and anonymous blob access is disabled | Controlled negative creation and compliant positive test |
 | Exposed or purgeable vault | Deny vault writes without disabled public network access and purge protection | Negative test followed by private endpoint and DNS verification |
 | Missing vault audit logs | AuditIfNotExists checks destination and enabled audit events on one diagnostic setting. Enrolled vaults get a managed AuditEvent export | Policy evaluation and an actual event in the central workspace |
+| Lateral traffic into a spoke | Network security group denies inbound from the virtual network | Effective security rules and a denied connection probe |
 | Excess access | Team Reader grants on separate groups and optional short-lived network eligibility | Effective assignments, negative access tests and activation history |
 | Undetected posture changes | Optional paid Defender CSPM on both application subscriptions | Confirm CloudPosture tier and review recommendations |
 
