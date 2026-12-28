@@ -49,19 +49,30 @@ resource "azurerm_security_center_subscription_pricing" "intake" {
 locals {
   controls = {
     storage = {
-      title   = "Require HTTPS, TLS 1.2 and disabled public and anonymous storage access"
-      message = "Storage accounts need HTTPS-only traffic set to true, minimum TLS version TLS1_2, blob public access false and public network access Disabled."
+      title   = "Require HTTPS, TLS 1.2 and disabled storage public network access"
+      message = "Storage accounts need HTTPS-only traffic set to true, minimum TLS version TLS1_2 and public network access Disabled."
       rule = jsonencode({
         if = { allOf = [
           { field = "type", equals = "Microsoft.Storage/storageAccounts" },
           { anyOf = [
             { field = "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly", notEquals = true },
             { field = "Microsoft.Storage/storageAccounts/minimumTlsVersion", notEquals = "TLS1_2" },
-            { field = "Microsoft.Storage/storageAccounts/allowBlobPublicAccess", notEquals = false },
             { field = "Microsoft.Storage/storageAccounts/publicNetworkAccess", notEquals = "Disabled" }
           ] }
         ] }
-        then = { effect = "deny" }
+        then = { effect = "[parameters('effect')]" }
+      })
+    }
+    # Separate from network access, so each can be tested, enforced and exempted alone.
+    "anonymous-blob" = {
+      title   = "Require disabled anonymous blob access"
+      message = "Storage accounts need blob public access set to false."
+      rule = jsonencode({
+        if = { allOf = [
+          { field = "type", equals = "Microsoft.Storage/storageAccounts" },
+          { field = "Microsoft.Storage/storageAccounts/allowBlobPublicAccess", notEquals = false }
+        ] }
+        then = { effect = "[parameters('effect')]" }
       })
     }
     vault = {
@@ -75,7 +86,7 @@ locals {
             { field = "Microsoft.KeyVault/vaults/enablePurgeProtection", notEquals = true }
           ] }
         ] }
-        then = { effect = "deny" }
+        then = { effect = "[parameters('effect')]" }
       })
     }
     diagnostics = {
@@ -100,6 +111,19 @@ locals {
     }
   }
 }
+# Rules that can block. The diagnostics rule only ever audits.
+locals {
+  blocking = toset(["storage", "anonymous-blob", "vault"])
+  enforced = var.enforce_policies ? setunion(local.blocking, ["public-ip"]) : var.enforced_controls
+  effects  = { for k in local.blocking : "effect-${k}" => { value = contains(local.enforced, k) ? "Deny" : "Audit" } }
+  # What was applied, so a result can be traced to the reviewed source.
+  record = {
+    revision = var.revision
+    rules = merge({ for k, c in local.controls : k => sha256(c.rule) }, {
+      public-ip = sha256(jsonencode({ definition = local.public_ip_definition, parameters = jsondecode(local.public_ip_parameters) }))
+    })
+  }
+}
 resource "azurerm_policy_definition" "control" {
   provider            = azurerm.management
   for_each            = local.controls
@@ -109,6 +133,9 @@ resource "azurerm_policy_definition" "control" {
   policy_type         = "Custom"
   mode                = "All"
   policy_rule         = each.value.rule
+  parameters = contains(local.blocking, each.key) ? jsonencode({
+    effect = { type = "String", allowedValues = ["Audit", "Deny"], defaultValue = "Audit" }
+  }) : null
 }
 resource "azurerm_management_group_policy_set_definition" "health" {
   provider            = azurerm.management
@@ -116,20 +143,29 @@ resource "azurerm_management_group_policy_set_definition" "health" {
   display_name        = "Healthcare data services baseline"
   policy_type         = "Custom"
   management_group_id = azurerm_management_group.estate.id
+  parameters = jsonencode({ for k in local.blocking : "effect-${k}" => {
+    type = "String", allowedValues = ["Audit", "Deny"], defaultValue = "Audit"
+  } })
   dynamic "policy_definition_reference" {
     for_each = azurerm_policy_definition.control
     content {
       policy_definition_id = policy_definition_reference.value.id
       reference_id         = policy_definition_reference.key
+      parameter_values = contains(local.blocking, policy_definition_reference.key) ? jsonencode({
+        effect = { value = "[parameters('effect-${policy_definition_reference.key}')]" }
+      }) : null
     }
   }
 }
+# Each rule's effect decides whether it blocks, so the assignment itself stays on.
 resource "azurerm_management_group_policy_assignment" "health" {
   provider             = azurerm.management
   name                 = "health-baseline"
   management_group_id  = azurerm_management_group.branch["applications"].id
   policy_definition_id = azurerm_management_group_policy_set_definition.health.id
-  enforce              = var.enforce_policies
+  enforce              = true
+  parameters           = jsonencode(local.effects)
+  metadata             = jsonencode(local.record)
   # A blocked engineer reads the rule and the accepted values, not just "denied".
   dynamic "non_compliance_message" {
     for_each = local.controls
@@ -139,7 +175,6 @@ resource "azurerm_management_group_policy_assignment" "health" {
     }
   }
 }
-
 variable "vaults" {
   description = "Existing application vault IDs whose audit exports this state owns."
   type        = object({ claims = set(string), intake = set(string) })

@@ -7,14 +7,15 @@ The platform processes synthetic infrastructure requests. No patient records, id
 | Risk | Implemented control | Evidence to review |
 |---|---|---|
 | Public IP on an application | Separate deny assignment under applications | Denial identifies deny-public-ip |
-| Unprotected storage | Deny account writes unless HTTPS is required, the minimum TLS value is TLS1_2, and anonymous blob access and public network access are disabled | Controlled negative creation and compliant positive test |
+| Unprotected storage | Deny account writes unless HTTPS is required, the minimum TLS value is TLS1_2 and public network access is disabled | Controlled negative creation and compliant positive test |
+| Anonymous blob access | Separate rule that denies account writes unless blob public access is false | Negative creation that breaks only this setting |
 | Exposed or purgeable vault | Deny vault writes without disabled public network access and purge protection | Negative test followed by private endpoint and DNS verification |
 | Missing vault audit logs | AuditIfNotExists checks destination and enabled audit events on one diagnostic setting. Enrolled vaults get a managed AuditEvent export | Policy evaluation and an actual event in the central workspace |
 | Lateral traffic into a spoke | Network security group denies inbound from the virtual network | Effective security rules and a denied connection probe |
 | Excess access | Team Reader grants on separate groups and optional short-lived network eligibility | Effective assignments, negative access tests and activation history |
 | Undetected posture changes | Optional paid Defender CSPM on both application subscriptions | Confirm CloudPosture tier and review recommendations |
 
-The deny effects apply only when `enforce_policies` is true. The default reports findings without blocking.
+A deny effect applies in the applications group only when its rule is in `enforced_controls` or `enforce_policies` is true. The default reports findings without blocking. See [the rollout stages](platform.md#test-report-then-enforce).
 
 The initiative applies to descendants of the applications management group. Confirm both subscriptions are placed correctly and that no exemption masks a test. Deny rules affect writes. Review existing resources separately. Accounts limited to selected public networks are also denied, so use private endpoints or an approved exemption. Add workload-specific private endpoints, backups and data-plane permissions before placing sensitive information in a service.
 

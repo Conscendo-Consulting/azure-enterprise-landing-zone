@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- Enforce policy rule by rule with `enforced_controls`, and try a rule first on a separate `rule_test` subscription. `enforce_policies` still enforces everything.
+- Record the source `revision` and rule digests on assignments and in the `policy_record` output.
+- **Action needed before enforcing.** Set `revision` to the reviewed full commit ID. A plan with `enforce_policies` or `enforced_controls` fails without it.
+- **Action needed for exemptions.** Anonymous blob access is now its own `anonymous-blob` rule, so a `storage` exemption no longer covers it.
+- Blocking can lapse during the upgrade apply. See [upgrading an existing estate](docs/platform.md#upgrading-an-existing-estate).
+
 ## 0.4.0-preview · 2026-12-27
 
 **Preview.** Enterprise deny rules start in report-only mode. Key Vault diagnostics remain audit-only after enforcement. The standalone sandbox enforces its public IP restriction immediately. Complete [live tenant acceptance](docs/acceptance.md) before relying on the platform.
