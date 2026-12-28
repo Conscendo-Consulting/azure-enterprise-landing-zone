@@ -63,7 +63,7 @@ jobs:
           sha256sum --check SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: azure-enterprise-landing-zone-0.4.0-preview
+          name: azure-enterprise-landing-zone-0.5.0-preview
           retention-days: 30
           if-no-files-found: error
           path: |
