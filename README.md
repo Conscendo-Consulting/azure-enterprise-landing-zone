@@ -16,7 +16,7 @@ A healthcare organization is bringing claims and patient intake onto Azure. Each
 | **Left out** | Application code and data, firewall allow rules, a policy deployment pipeline and per-team deployment identities. |
 | **Status** | **Preview.** An illustrative example with synthetic data, not client work. It has not been deployed to Azure. Complete [live tenant acceptance](docs/acceptance.md) before relying on it. |
 
-[An Azure landing zone with policy as code](https://conscendoconsulting.com/insights/azure-landing-zone/) is the reference architecture. This repository covers its rule-by-rule rollout (test subscription, report, enforce), not its pipeline.
+[An Azure landing zone with policy as code](https://conscendoconsulting.com/insights/azure-landing-zone/) is the reference architecture, a proposed design that covers subscription structure, identity, networking, logging, subscription creation, staged policy rollout, exemptions and platform recovery. This repository is a smaller worked example of it. Its hierarchy has platform and application groups and an optional rule test group, and it has no automated subscription vending or policy deployment pipeline.
 
 | Start here | What you can review | Azure access |
 |---|---|---|
