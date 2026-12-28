@@ -46,6 +46,7 @@ def verify(expected, evidence, now):
         if role in APPS:
             for field, value in {
                 "public_ip": "RequestDisallowedByPolicy",
+                "anonymous_blob": "RequestDisallowedByPolicy",
                 "unsafe_storage": "RequestDisallowedByPolicy",
                 "unsafe_vault": "RequestDisallowedByPolicy",
                 "cross_team_read": "AuthorizationFailed",

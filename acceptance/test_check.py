@@ -17,6 +17,7 @@ class Evidence(unittest.TestCase):
             self.rows[sub] = dict(last_activity="2030-01-01T11:00:00Z", parent="care-test-platform")
             if role in ("claims","intake"):
                 self.rows[sub].update(parent="care-test-applications", public_ip="RequestDisallowedByPolicy",
+                    anonymous_blob="RequestDisallowedByPolicy",
                     unsafe_storage="RequestDisallowedByPolicy", unsafe_vault="RequestDisallowedByPolicy",
                     cross_team_read="AuthorizationFailed", team_write="AuthorizationFailed",
                     team_read="Succeeded", vault_audit="CentralWorkspaceConfirmed", egress="Dropped",
@@ -29,6 +30,12 @@ class Evidence(unittest.TestCase):
 
     def test_complete(self):
         self.assertEqual(self.check(), [])
+
+    def test_blob_denial_is_independent_of_storage(self):
+        del self.claims["anonymous_blob"]
+        self.assertEqual(self.check(), ["claims: anonymous_blob"])
+        self.claims["anonymous_blob"] = "AuthorizationFailed"
+        self.assertEqual(self.check(), ["claims: anonymous_blob"])
 
     def test_missing_subscription(self):
         self.rows.popitem()

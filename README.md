@@ -59,7 +59,7 @@ The [migration guide](docs/migration.md) walks from the first score to retiring 
 
 ![Five subscriptions with two application networks peered to a central Azure hub](docs/architecture.svg)
 
-The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Enterprise rules start in report-only mode. An optional `rule_test` subscription blocks with a named rule first. `enforced_controls` then enforces public IPs, storage network access, anonymous blob access and Key Vaults one at a time, and `enforce_policies` enforces them all. A blocked request names the rule and the accepted values. The Key Vault diagnostics check remains audit-only. It reports missing audit logs without blocking deployment. Each subscription separately exports activity logs to the management workspace.
+The default plan leaves subscriptions in their current management groups. The restriction on public IP resources reaches applications through inheritance only after placement. Enterprise rules start in report-only mode. An optional `rule_test` subscription blocks with a named rule first. `enforced_controls` then enforces public IPs, storage network access, anonymous blob access and Key Vaults one at a time, and `enforce_policies` enforces them all. Set `TF_VAR_revision` to the reviewed Git commit before enabling application enforcement. A blocked request names the rule and the accepted values. The Key Vault diagnostics check remains audit-only. It reports missing audit logs without blocking deployment. Each subscription separately exports activity logs to the management workspace.
 
 ### Check the platform and subscription order
 

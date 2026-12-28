@@ -99,8 +99,8 @@ variable "revision" {
   default     = "unrecorded"
   nullable    = false
   validation {
-    condition     = var.revision == "unrecorded" || can(regex("^[0-9a-f]{40}$", var.revision))
-    error_message = "Supply the full 40 character commit, for example from git rev-parse HEAD."
+    condition     = (var.revision == "unrecorded" && !var.enforce_policies && length(var.enforced_controls) == 0) || can(regex("^[0-9a-f]{40}$", var.revision))
+    error_message = "Set revision to the reviewed 40-character Git SHA before enforcing application rules."
   }
 }
 variable "enforce_policies" {

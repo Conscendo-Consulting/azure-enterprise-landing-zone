@@ -190,7 +190,10 @@ run "report_only_by_default" {
 }
 run "enforcement_opt_in" {
   command = plan
-  variables { enforce_policies = true }
+  variables {
+    enforce_policies = true
+    revision         = "0123456789abcdef0123456789abcdef01234567"
+  }
   assert {
     condition     = azurerm_management_group_policy_assignment.deny_ip.enforce && alltrue([for p in values(jsondecode(azurerm_management_group_policy_assignment.health.parameters)) : p.value == "Deny"])
     error_message = "The single switch must still enforce every rule."
@@ -206,7 +209,10 @@ run "enforcement_opt_in" {
 }
 run "enforce_one_rule" {
   command = plan
-  variables { enforced_controls = ["anonymous-blob"] }
+  variables {
+    enforced_controls = ["anonymous-blob"]
+    revision          = "0123456789abcdef0123456789abcdef01234567"
+  }
   assert {
     condition     = { for k, p in jsondecode(azurerm_management_group_policy_assignment.health.parameters) : k => p.value } == { "effect-anonymous-blob" = "Deny", "effect-storage" = "Audit", "effect-vault" = "Audit" } && !azurerm_management_group_policy_assignment.deny_ip.enforce
     error_message = "Enforcing one rule must leave the others reporting."
@@ -224,6 +230,10 @@ run "test_before_applications" {
     error_message = "A rule on test must block there and keep reporting for applications."
   }
   assert {
+    condition     = output.policy_record.rules["public-ip"] == sha256(jsonencode({ definition = local.public_ip_definition, parameters = jsondecode(local.public_ip_parameters) }))
+    error_message = "The public IP digest must cover the assigned definition and its parameters."
+  }
+  assert {
     condition     = output.policy_record.revision == "0123456789012345678901234567890123456789" && output.policy_record.test.blocks == tolist(["storage"]) && length(output.policy_record.applications) == 0
     error_message = "Record which revision blocks where."
   }
@@ -234,13 +244,29 @@ run "test_before_applications" {
 }
 run "reject_unknown_control" {
   command = plan
-  variables { enforced_controls = ["diagnostics"] }
+  variables {
+    enforced_controls = ["diagnostics"]
+    revision          = "0123456789abcdef0123456789abcdef01234567"
+  }
   expect_failures = [var.enforced_controls]
 }
 run "reject_test_on_application_subscription" {
   command = plan
-  variables { rule_test = { subscription_id = "44444444-4444-4444-4444-444444444444", controls = ["vault"] } }
+  variables {
+    rule_test = { subscription_id = "44444444-4444-4444-4444-444444444444", controls = ["vault"] }
+    revision  = "0123456789abcdef0123456789abcdef01234567"
+  }
   expect_failures = [var.rule_test]
+}
+run "reject_unrecorded_enforcement" {
+  command = plan
+  variables { enforced_controls = ["storage"] }
+  expect_failures = [var.revision]
+}
+run "reject_unrecorded_full_enforcement" {
+  command = plan
+  variables { enforce_policies = true }
+  expect_failures = [var.revision]
 }
 run "reject_short_revision" {
   command = plan

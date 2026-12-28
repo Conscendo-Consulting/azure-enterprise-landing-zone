@@ -76,7 +76,7 @@ Four rules can block: `public-ip`, `storage`, `anonymous-blob` and `vault`. Each
 
 The test subscription must sit under this estate's management group and outside the applications group. With `move_subscriptions = true`, Terraform creates a rule-test group and places it there. Otherwise the hierarchy owner places it. The diagnostics rule only audits.
 
-1. Commit the change and set `revision = "$(git rev-parse HEAD)"` through `TF_VAR_revision`.
+1. Commit the change and run `export TF_VAR_revision="$(git rev-parse HEAD)"` from a clean checkout. Application enforcement requires a full commit ID. The digest for the built-in public IP policy identifies its definition ID and assigned parameters, so keep a separate copy of the Azure definition for historical comparison.
 2. Apply with the rule named in `rule_test`. Wait for propagation, then try one permitted and one prohibited deployment in the test subscription. Keep both results with `terraform output policy_record`, which lists the revision, a digest of each rule and where it blocks.
 3. Wait for evaluation in the applications group, give each finding an owner and fix or exempt it.
 4. Review a plan that adds the rule to `enforced_controls`, then repeat the two deployments. To roll back, remove the name and apply.
@@ -84,6 +84,11 @@ The test subscription must sit under this estate's management group and outside 
 `enforce_policies = true` enforces all four at once. Terraform orders both types of exemption after managed subscription placement. Allow time for Azure to propagate the hierarchy change. For externally managed placement, verify the parent before submitting exemptions.
 
 ### Upgrading an existing estate
+
+1. Save the current assignments, definition versions, exemptions and deployment revision. Compare the new plan with the approved scope and test it on the separate subscription first.
+2. Pause application writes before applying the migration. Preserve existing enforcement flags, set the reviewed revision and confirm the split exemption scopes below. Apply the saved plan during the change window.
+3. Wait for propagation. Check one permitted write and separate denied writes for every enforced rule, including both storage controls. Keep the [evidence](acceptance.md) with the policy record.
+4. If a check fails, keep writes paused. Restore the prior definitions, assignments and approved exemptions from the previous revision using a reviewed recovery plan. Verify the original controls again before reopening writes.
 
 - Anonymous blob access moved from the `storage` rule to its own `anonymous-blob` rule. An exemption that names only `storage` no longer covers it. Add `anonymous-blob` where the approval still applies.
 - The initiative assignment is now always enforced and each rule's effect decides what blocks. An estate with `enforce_policies = true` keeps blocking, but Terraform updates definitions before the assignment, so blocking can lapse during that apply. Pause risky deployments until it finishes and repeat the prohibited write.

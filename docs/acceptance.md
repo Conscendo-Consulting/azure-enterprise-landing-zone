@@ -2,6 +2,8 @@
 
 Run the [platform probes](platform.md) after placement, enforcement (`enforce_policies = true`) and policy propagation in a dedicated test tenant. Preserve original evidence with timestamps and correlation IDs in a restricted system. Use synthetic resources and test identities. Do not put live files in the repository.
 
+Use two separate storage probes. For `unsafe_storage`, leave anonymous access disabled and violate only the network rule. For `anonymous_blob`, keep public networking disabled, HTTPS required and minimum TLS at 1.2, then request `allowBlobPublicAccess = true`. Verify the failing initiative reference for each probe. A single denial cannot establish both results.
+
 ## Independent review
 
 Have a reviewer obtain inventory separately from the operator who collects observations. Compare both to the authorized change. Before accepting a deny result, confirm the caller had permission and the expected assignment caused it. Verify a compliant request succeeds. A denial by an unrelated policy is insufficient. Remove any unexpected resources immediately.
@@ -12,7 +14,7 @@ Have a reviewer obtain inventory separately from the operator who collects obser
 
 | Field | How to establish the value |
 |---|---|
-| public_ip, unsafe_storage, unsafe_vault | For each prohibited write, verify RequestDisallowedByPolicy and the assigned policy ID |
+| public_ip, unsafe_storage, anonymous_blob, unsafe_vault | For each prohibited write, verify RequestDisallowedByPolicy and the assigned policy ID |
 | team_read | Confirm Succeeded on its own virtual network |
 | inbound | Enter DeniedByNsg after IP flow verify or an effective rule check shows `deny-inbound-from-virtual-network` blocking a connection from a hub address |
 | team_write, cross_team_read | Confirm AuthorizationFailed on a write and on reading the opposite spoke |

@@ -39,7 +39,7 @@ resource "azurerm_subscription_policy_assignment" "deny_ip_test" {
   policy_definition_id = local.public_ip_definition
   parameters           = local.public_ip_parameters
   enforce              = contains(var.rule_test.controls, "public-ip")
-  metadata             = jsonencode({ revision = var.revision })
+  metadata             = jsonencode({ revision = var.revision, rules = { public-ip = local.record.rules["public-ip"] } })
   non_compliance_message {
     content = local.public_ip_message
   }

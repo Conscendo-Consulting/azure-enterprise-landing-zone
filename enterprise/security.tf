@@ -117,7 +117,12 @@ locals {
   enforced = var.enforce_policies ? setunion(local.blocking, ["public-ip"]) : var.enforced_controls
   effects  = { for k in local.blocking : "effect-${k}" => { value = contains(local.enforced, k) ? "Deny" : "Audit" } }
   # What was applied, so a result can be traced to the reviewed source.
-  record = { revision = var.revision, rules = { for k, c in local.controls : k => sha256(c.rule) } }
+  record = {
+    revision = var.revision
+    rules = merge({ for k, c in local.controls : k => sha256(c.rule) }, {
+      public-ip = sha256(jsonencode({ definition = local.public_ip_definition, parameters = jsondecode(local.public_ip_parameters) }))
+    })
+  }
 }
 resource "azurerm_policy_definition" "control" {
   provider            = azurerm.management
