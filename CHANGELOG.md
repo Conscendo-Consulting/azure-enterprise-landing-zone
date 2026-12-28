@@ -1,10 +1,10 @@
 # Release notes
 
-## Unreleased
+## 0.5.0-preview · 2026-12-27
 
 - Enforce policy rule by rule with `enforced_controls`, and try a rule first on a separate `rule_test` subscription. `enforce_policies` still enforces everything.
 - Record the source `revision` and rule digests on assignments and in the `policy_record` output.
-- **Action needed before enforcing.** Set `revision` to the reviewed full commit ID. A plan with `enforce_policies` or `enforced_controls` fails without it.
+- **Action needed before enforcing.** Set `revision` to the reviewed full commit ID. Application enforcement requires it when `enforce_policies` is true or `enforced_controls` is nonempty.
 - **Action needed for exemptions.** Anonymous blob access is now its own `anonymous-blob` rule, so a `storage` exemption no longer covers it.
 - Blocking can lapse during the upgrade apply. See [upgrading an existing estate](docs/platform.md#upgrading-an-existing-estate).
 
